@@ -1,7 +1,8 @@
 import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, CloudSunRain, Sun, type LucideIcon } from "lucide-react";
 import type { Day } from "../types";
 import { useWeatherFor } from "../lib/weather";
-import { fmtDate } from "../lib/format";
+import { useTrip } from "../lib/tripContext";
+import { fmtDate, tzLabel } from "../lib/format";
 import { wmo } from "../lib/wmo";
 import { Pill } from "./ui";
 
@@ -16,6 +17,7 @@ const wIcon = (c: number): LucideIcon =>
 /** compact = chip with icon + high/low (cards, popups); full = day page block */
 export function Weather({ day, full = false }: { day: Day; full?: boolean }) {
   const v = useWeatherFor()(day);
+  const tz = useTrip().trip.trip.destination_timezone;
   if (v.kind === "loading")
     return full ? (
       <div role="status" aria-label="Loading weather" className="flex items-center gap-3">
@@ -30,7 +32,7 @@ export function Weather({ day, full = false }: { day: Day; full?: boolean }) {
   const { label } = wmo(v.w.code);
   const I = wIcon(v.w.code);
   const sunny = v.w.code <= 2;
-  const stale = v.staleAt ? `updated ${new Date(v.staleAt).toLocaleString("en-GB", { timeZone: "Asia/Tokyo", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} JST` : null;
+  const stale = v.staleAt ? `updated ${new Date(v.staleAt).toLocaleString("en-GB", { timeZone: tz, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} ${tzLabel(tz)}` : null;
   if (!full)
     return (
       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-neutral-soft px-2 py-1 text-xs font-bold whitespace-nowrap text-ink" title={label}>

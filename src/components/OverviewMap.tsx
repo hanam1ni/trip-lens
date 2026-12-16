@@ -2,8 +2,9 @@ import { useEffect, useMemo } from "react";
 import { MapContainer, Marker, Polyline, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import { Link } from "react-router-dom";
-import { accById, coord, trip, type Coord } from "../data";
-import type { Day } from "../types";
+import { coord, type Coord } from "../data";
+import { useTrip } from "../lib/tripContext";
+import type { Day, Trip } from "../types";
 import { Bed } from "lucide-react";
 import { fmtDate } from "../lib/format";
 import { MAP_ROUTE } from "../lib/style";
@@ -12,7 +13,7 @@ import { Weather } from "./Weather";
 export interface PinGroup { key: string; days: Day[]; at: Coord; label: string }
 
 /** Consecutive days sharing the same coordinates merge into one pin. */
-export function buildGroups(): PinGroup[] {
+export function buildGroups(trip: Trip): PinGroup[] {
   const groups: PinGroup[] = [];
   for (const d of trip.days) {
     const c = coord(d.location);
@@ -57,13 +58,14 @@ function Fit({ groups, focus }: { groups: PinGroup[]; focus: string | null }) {
 }
 
 export function OverviewMap({ groups, activeKey, today, className }: { groups: PinGroup[]; activeKey: string | null; today: number | null; className?: string }) {
+  const { stayById } = useTrip();
   const line = useMemo(() => groups.map((g) => [g.at.lat, g.at.lng] as [number, number]), [groups]);
   const icons = useMemo(
     () => groups.map((g) => icon(g, g.key === activeKey || g.days.some((d) => d.day_number === today), g.key === activeKey)),
     [groups, activeKey, today],
   );
   return (
-    <MapContainer center={[38, 140.5]} zoom={6} scrollWheelZoom dragging touchZoom className={className}>
+    <MapContainer center={groups[0] ? [groups[0].at.lat, groups[0].at.lng] : [35, 105]} zoom={groups[0] ? 6 : 4} scrollWheelZoom dragging touchZoom className={className}>
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       <Polyline positions={line} pathOptions={{ color: MAP_ROUTE, weight: 3, opacity: 0.85, dashArray: "2 8", lineCap: "round" }} />
       {groups.map((g, i) => (
@@ -73,8 +75,8 @@ export function OverviewMap({ groups, activeKey, today, className }: { groups: P
               {g.days.map((d) => (
                 <div key={d.id} className="space-y-1 pt-3 text-sm leading-snug first:pt-0">
                   <div className="text-base font-bold">Day {d.day_number} <span className="text-sm font-medium text-muted">· {fmtDate(d.date)}</span></div>
-                  <div className="font-medium">{d.travel_city} → {d.sleep_city}</div>
-                  {accById(d.accommodation_id) && <div className="flex items-center gap-1.5 text-xs text-muted"><Bed aria-hidden className="size-3.5 shrink-0" />{accById(d.accommodation_id)!.name}</div>}
+                  <div className="font-medium">{d.city}</div>
+                  {stayById(d.stay_id) && <div className="flex items-center gap-1.5 text-xs text-muted"><Bed aria-hidden className="size-3.5 shrink-0" />{stayById(d.stay_id)!.name}</div>}
                   <div><Weather day={d} /></div>
                   <Link to={`/trip/day/${d.day_number}`} viewTransition className="inline-flex min-h-11 items-center"><span className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold !text-white">View day →</span></Link>
                 </div>

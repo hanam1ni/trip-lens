@@ -11,7 +11,7 @@ const End = ({ label, a, at }: { label: string; a: Airport; at: LocalDateTime })
       <div className="text-[11px] font-medium tracking-wide text-muted uppercase">{label}</div>
       <div className="text-xl leading-tight font-extrabold">{a.iata}</div>
       <div className="truncate text-xs text-muted">{a.city}</div>
-      <div className="mt-1 text-sm font-semibold">{t} <span className="text-xs font-medium text-muted">{tzLabel(at.timezone)}</span></div>
+      <div className="mt-1 text-sm font-semibold">{t} <span className="text-xs font-medium text-muted">{tzLabel(at.timezone, d)}</span></div>
       <div className="text-xs text-muted">{fmtDate(d, { weekday: "short", day: "numeric", month: "short" })}</div>
     </div>
   );
@@ -32,6 +32,7 @@ export function FlightCard({ f }: { f: Flight }) {
         <End label="Depart" a={f.origin} at={f.departure} />
         <End label="Arrive" a={f.destination} at={f.arrival} />
       </div>
+      {f.note && <p className="mt-2 text-xs text-muted">{f.note}</p>}
     </div>
   );
 }

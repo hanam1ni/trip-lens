@@ -1,61 +1,56 @@
-// Hand-written to match schema/trip.schema.json (v1.2.0) exactly.
-export interface Location { lat?: number | null; lng?: number | null; maps_query?: string | null; maps_link_disabled?: boolean }
+// Hand-written to match schema/trip.schema.json (v2.0.0) exactly.
+export interface Location { lat?: number | null; lng?: number | null; maps_query?: string | null; link?: string; maps_link_disabled?: boolean }
 export type LocationField = Location | null | undefined;
+
 export interface Airport { iata: string; city: string }
 export interface LocalDateTime { local_datetime: string; timezone: string }
 export interface Flight {
   id: string; direction: "outbound" | "return"; flight_number: string;
   origin: Airport; destination: Airport; departure: LocalDateTime; arrival: LocalDateTime;
-  routing: "direct" | "connecting"; price: number | null; currency: string | null;
-  needs_review?: boolean; review_note?: string;
+  routing: "direct" | "connecting";
+  /** Layover / baggage remark from the sheet, shown on the leg it follows. */
+  note?: string;
 }
-export type AccommodationType = "hotel" | "resort" | "onsen_inn" | "apartment" | "private_home" | "other";
-export interface Accommodation {
-  id: string; name: string; city: string; type: AccommodationType; check_in: string; check_out: string;
-  nights: number; day_numbers: number[]; meal_plan: "half_board" | "room_only" | null;
-  price: number | null; currency: string; notes?: string; location?: LocationField;
-  needs_review?: boolean; review_note?: string;
+
+export interface Stay {
+  id: string; name: string; city: string; check_in: string; check_out: string;
+  /** Raw window text from the sheet, e.g. "15:00–18:00", "after 14:00", "before 12:00". */
+  check_in_window?: string; check_out_window?: string;
+  nights: number; day_numbers: number[]; meal_plan: "room_only" | "half_board" | null;
+  room?: string; address?: string; location?: LocationField;
 }
-export interface Rental {
-  id: string; type: "car";
-  pickup: { location: string | null; date: string | null };
-  return: { location: string; date: string; time: string; approximate: boolean };
-  notes?: string;
-}
-export type TransportMode = "train" | "shinkansen" | "drive" | "car_return" | "other";
-export interface TransportLeg {
-  id: string; order: number; mode: TransportMode; from: string | null; to: string | null;
-  duration_minutes: number | null; time?: string | null; note: string | null;
-  needs_review?: boolean; review_note?: string;
-}
+
+export type ItemKind = "place" | "train" | "other";
 export type PlaceCategory =
-  | "museum" | "shopping" | "nature" | "scenic_route" | "shrine_temple" | "onsen" | "town" | "park"
-  | "attraction" | "theme_park" | "transit_hub" | "farm" | "cafe" | "rest_stop" | "other";
-export interface Place {
-  id: string; order: number; name: string; category: PlaceCategory; note: string | null;
-  note_original?: string; location?: LocationField; needs_review?: boolean; review_note?: string;
+  | "museum" | "shopping" | "nature" | "shrine_temple" | "park" | "attraction" | "theme_park" | "transit_hub" | "cafe" | "other";
+
+/** One row of the day's schedule, in sheet order. Time fields are the sheet's own words ("About 11:00", "Full day"). */
+export interface Item {
+  id: string; order: number; kind: ItemKind; title: string; category?: PlaceCategory;
+  /** Estimated time spent. */
+  duration?: string; arrive?: string; leave?: string;
+  note?: string; travel_note?: string; location?: LocationField;
 }
-export type Meal = "breakfast" | "lunch" | "dinner" | "snack" | "takeaway" | "unspecified";
-export interface FoodItem {
-  id: string; order: number; name: string; meal: Meal; cuisine: string | null; note: string | null;
-  note_original?: string; location?: LocationField; needs_review?: boolean; review_note?: string;
-  option_group?: string; is_option?: boolean;
-}
-export type DayType = "arrival" | "sightseeing" | "road_trip" | "transit" | "free" | "departure";
+
 export interface Day {
   id: string; day_number: number; date: string;
   weekday: "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
-  day_type: DayType; travel_city: string; sleep_city: string; accommodation_id: string | null;
-  flight_ids: string[]; location: LocationField;
-  transport: TransportLeg[]; sightseeing: Place[]; food: FoodItem[]; todos: string[]; notes: string[];
-  source_text?: { travel?: string; sightseeing?: string; food?: string; travel_2?: string; hotel?: string };
+  /** City from the sheet's City column (where the day is spent). */
+  city: string;
+  /** Hotel for the night of this day; null on the last day. */
+  stay_id: string | null;
+  /** Flights that depart on this day. */
+  flight_ids: string[];
+  items: Item[];
+  location: LocationField;
 }
+
 export interface Trip {
   schema_version: string;
-  meta: { source_file: string; generated_on: string; parse_notes: string[]; changelog?: string[] };
+  meta: { source_file: string; generated_on: string; parse_notes: string[] };
   trip: {
     id: string; title: string; region: string; start_date: string; end_date: string; day_count: number;
-    night_count: number; default_currency: string; home_timezone: string; destination_timezone: string;
+    night_count: number; home_timezone: string; destination_timezone: string;
   };
-  flights: Flight[]; accommodations: Accommodation[]; rentals: Rental[]; days: Day[];
+  flights: Flight[]; stays: Stay[]; days: Day[];
 }

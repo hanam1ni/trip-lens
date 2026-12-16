@@ -1,783 +1,126 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "trip.schema.json",
-  "title": "Trip Plan Database",
-  "description": "Day-by-day trip plan for a web app. Top-level collections are flat and linked by IDs (days -> accommodation_id / flight_ids). Everything inside a day (transport, sightseeing, food) is ordered by its 'order' field.",
+  "$id": "https://trip-lens.local/schema/trip.schema.json",
+  "title": "Trip Lens trip",
+  "description": "v2.0.0. One ordered schedule (items[]) per day, plus flights and stays. Generated from a planning workbook by scripts/import-xlsx.mjs.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "schema_version",
-    "meta",
-    "trip",
-    "flights",
-    "accommodations",
-    "rentals",
-    "days"
-  ],
+  "required": ["schema_version", "meta", "trip", "flights", "stays", "days"],
   "properties": {
-    "schema_version": {
-      "type": "string",
-      "pattern": "^\\d+\\.\\d+\\.\\d+$"
-    },
+    "schema_version": { "const": "2.0.0" },
     "meta": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "source_file",
-        "generated_on",
-        "parse_notes"
-      ],
+      "type": "object", "additionalProperties": false,
+      "required": ["source_file", "generated_on", "parse_notes"],
       "properties": {
-        "source_file": {
-          "type": "string"
-        },
-        "generated_on": {
-          "$ref": "#/$defs/isoDate"
-        },
-        "parse_notes": {
-          "type": "array",
-          "description": "Assumptions and ambiguities found while converting the CSV.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "changelog": {
-          "type": "array",
-          "description": "Per-day summary of content changes between plan versions.",
-          "items": {
-            "type": "string"
-          }
-        }
+        "source_file": { "type": "string" },
+        "generated_on": { "$ref": "#/$defs/date" },
+        "parse_notes": { "type": "array", "items": { "type": "string" } }
       }
     },
     "trip": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "title",
-        "region",
-        "start_date",
-        "end_date",
-        "day_count",
-        "night_count",
-        "default_currency",
-        "home_timezone",
-        "destination_timezone"
-      ],
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "region", "start_date", "end_date", "day_count", "night_count", "home_timezone", "destination_timezone"],
       "properties": {
-        "id": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        },
-        "region": {
-          "type": "string"
-        },
-        "start_date": {
-          "$ref": "#/$defs/isoDate",
-          "description": "First day of the day-by-day plan (Day 1)."
-        },
-        "end_date": {
-          "$ref": "#/$defs/isoDate",
-          "description": "Last day of the plan (departure day)."
-        },
-        "day_count": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "night_count": {
-          "type": "integer",
-          "minimum": 0,
-          "description": "Nights spent in accommodations in the destination."
-        },
-        "default_currency": {
-          "type": "string",
-          "pattern": "^[A-Z]{3}$"
-        },
-        "home_timezone": {
-          "type": "string"
-        },
-        "destination_timezone": {
-          "type": "string"
-        }
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "region": { "type": "string" },
+        "start_date": { "$ref": "#/$defs/date" },
+        "end_date": { "$ref": "#/$defs/date" },
+        "day_count": { "type": "integer", "minimum": 1 },
+        "night_count": { "type": "integer", "minimum": 0 },
+        "home_timezone": { "type": "string" },
+        "destination_timezone": { "type": "string" }
       }
     },
-    "flights": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/flight"
-      }
-    },
-    "accommodations": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/accommodation"
-      }
-    },
-    "rentals": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/rental"
-      }
-    },
-    "days": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "$ref": "#/$defs/day"
-      }
-    }
+    "flights": { "type": "array", "items": { "$ref": "#/$defs/flight" } },
+    "stays": { "type": "array", "items": { "$ref": "#/$defs/stay" } },
+    "days": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/day" } }
   },
   "$defs": {
-    "isoDate": {
-      "type": "string",
-      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-    },
-    "isoTime": {
-      "type": "string",
-      "pattern": "^\\d{2}:\\d{2}$"
-    },
-    "localDateTime": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "local_datetime",
-        "timezone"
-      ],
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "localDateTime": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$" },
+    "location": {
+      "type": ["object", "null"], "additionalProperties": false,
       "properties": {
-        "local_datetime": {
-          "type": "string",
-          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$",
-          "description": "Wall-clock time at that airport, no offset."
-        },
-        "timezone": {
-          "type": "string",
-          "description": "IANA timezone of that airport."
-        }
+        "lat": { "type": ["number", "null"], "minimum": -90, "maximum": 90 },
+        "lng": { "type": ["number", "null"], "minimum": -180, "maximum": 180 },
+        "maps_query": { "type": ["string", "null"] },
+        "link": { "type": "string", "pattern": "^https?://\\S+$", "description": "Map link given in the sheet (Amap, Google Maps, ...). Wins over a Google search built from maps_query." },
+        "maps_link_disabled": { "type": "boolean" }
       }
     },
     "airport": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "iata",
-        "city"
-      ],
-      "properties": {
-        "iata": {
-          "type": "string",
-          "pattern": "^[A-Z]{3}$"
-        },
-        "city": {
-          "type": "string"
-        }
-      }
+      "type": "object", "additionalProperties": false, "required": ["iata", "city"],
+      "properties": { "iata": { "type": "string", "pattern": "^[A-Z]{3}$" }, "city": { "type": "string" } }
     },
-    "location": {
-      "type": [
-        "object",
-        "null"
-      ],
-      "description": "Optional, to be filled later for map views.",
-      "additionalProperties": false,
-      "properties": {
-        "lat": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "lng": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "maps_query": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "maps_link_disabled": {
-          "type": "boolean",
-          "description": "True to hide the Google Maps link in the UI (e.g. private homes). Omitted means false."
-        }
-      }
-    },
-    "reviewFlags": {
-      "type": "object",
-      "properties": {
-        "needs_review": {
-          "type": "boolean",
-          "description": "True when the source text was ambiguous. Omitted means false."
-        },
-        "review_note": {
-          "type": "string"
-        }
-      }
+    "stamp": {
+      "type": "object", "additionalProperties": false, "required": ["local_datetime", "timezone"],
+      "properties": { "local_datetime": { "$ref": "#/$defs/localDateTime" }, "timezone": { "type": "string" } }
     },
     "flight": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "direction",
-        "flight_number",
-        "origin",
-        "destination",
-        "departure",
-        "arrival",
-        "routing",
-        "price",
-        "currency"
-      ],
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "direction", "flight_number", "origin", "destination", "departure", "arrival", "routing"],
       "properties": {
-        "id": {
-          "type": "string"
-        },
-        "direction": {
-          "enum": [
-            "outbound",
-            "return"
-          ]
-        },
-        "flight_number": {
-          "type": "string"
-        },
-        "origin": {
-          "$ref": "#/$defs/airport"
-        },
-        "destination": {
-          "$ref": "#/$defs/airport"
-        },
-        "departure": {
-          "$ref": "#/$defs/localDateTime"
-        },
-        "arrival": {
-          "$ref": "#/$defs/localDateTime"
-        },
-        "routing": {
-          "enum": [
-            "direct",
-            "connecting"
-          ]
-        },
-        "price": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "currency": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^[A-Z]{3}$"
-        },
-        "needs_review": {
-          "type": "boolean"
-        },
-        "review_note": {
-          "type": "string"
-        }
+        "id": { "type": "string", "pattern": "^fl-\\d{2}$" },
+        "direction": { "enum": ["outbound", "return"] },
+        "flight_number": { "type": "string" },
+        "origin": { "$ref": "#/$defs/airport" },
+        "destination": { "$ref": "#/$defs/airport" },
+        "departure": { "$ref": "#/$defs/stamp" },
+        "arrival": { "$ref": "#/$defs/stamp" },
+        "routing": { "enum": ["direct", "connecting"] },
+        "note": { "type": "string" }
       }
     },
-    "accommodation": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "name",
-        "city",
-        "type",
-        "check_in",
-        "check_out",
-        "nights",
-        "day_numbers",
-        "meal_plan",
-        "price",
-        "currency"
-      ],
+    "stay": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "city", "check_in", "check_out", "nights", "day_numbers", "meal_plan"],
       "properties": {
-        "id": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "city": {
-          "type": "string"
-        },
-        "type": {
-          "enum": [
-            "hotel",
-            "resort",
-            "onsen_inn",
-            "apartment",
-            "private_home",
-            "other"
-          ]
-        },
-        "check_in": {
-          "$ref": "#/$defs/isoDate"
-        },
-        "check_out": {
-          "$ref": "#/$defs/isoDate"
-        },
-        "nights": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "day_numbers": {
-          "type": "array",
-          "items": {
-            "type": "integer"
-          },
-          "description": "Plan days whose night is spent here."
-        },
-        "meal_plan": {
-          "enum": [
-            "half_board",
-            "room_only",
-            null
-          ],
-          "description": "null when the source does not say."
-        },
-        "price": {
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "currency": {
-          "type": "string",
-          "pattern": "^[A-Z]{3}$"
-        },
-        "notes": {
-          "type": "string"
-        },
-        "location": {
-          "$ref": "#/$defs/location"
-        },
-        "needs_review": {
-          "type": "boolean"
-        },
-        "review_note": {
-          "type": "string"
-        }
+        "id": { "type": "string", "pattern": "^stay-\\d{2}$" },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "check_in": { "$ref": "#/$defs/date" },
+        "check_out": { "$ref": "#/$defs/date" },
+        "check_in_window": { "type": "string" },
+        "check_out_window": { "type": "string" },
+        "nights": { "type": "integer", "minimum": 1 },
+        "day_numbers": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "meal_plan": { "enum": ["room_only", "half_board", null] },
+        "room": { "type": "string" },
+        "address": { "type": "string" },
+        "location": { "$ref": "#/$defs/location" }
       }
     },
-    "rental": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "type",
-        "pickup",
-        "return",
-        "notes"
-      ],
+    "item": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "order", "kind", "title"],
       "properties": {
-        "id": {
-          "type": "string"
-        },
-        "type": {
-          "enum": [
-            "car"
-          ]
-        },
-        "pickup": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "location",
-            "date"
-          ],
-          "properties": {
-            "location": {
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "date": {
-              "oneOf": [
-                {
-                  "$ref": "#/$defs/isoDate"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          }
-        },
-        "return": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "location",
-            "date",
-            "time",
-            "approximate"
-          ],
-          "properties": {
-            "location": {
-              "type": "string"
-            },
-            "date": {
-              "$ref": "#/$defs/isoDate"
-            },
-            "time": {
-              "$ref": "#/$defs/isoTime"
-            },
-            "approximate": {
-              "type": "boolean"
-            }
-          }
-        },
-        "notes": {
-          "type": "string"
-        }
-      }
-    },
-    "transportLeg": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "order",
-        "mode",
-        "from",
-        "to",
-        "duration_minutes",
-        "note"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "mode": {
-          "enum": [
-            "train",
-            "shinkansen",
-            "drive",
-            "car_return",
-            "other"
-          ]
-        },
-        "from": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "to": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "duration_minutes": {
-          "type": [
-            "integer",
-            "null"
-          ],
-          "minimum": 0,
-          "description": "Pure travel time as written in the source; excludes time at stops."
-        },
-        "time": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/isoTime"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "note": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "needs_review": {
-          "type": "boolean"
-        },
-        "review_note": {
-          "type": "string"
-        }
-      }
-    },
-    "place": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "order",
-        "name",
-        "category",
-        "note"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "name": {
-          "type": "string"
-        },
-        "category": {
-          "enum": [
-            "museum",
-            "shopping",
-            "nature",
-            "scenic_route",
-            "shrine_temple",
-            "onsen",
-            "town",
-            "park",
-            "attraction",
-            "theme_park",
-            "transit_hub",
-            "farm",
-            "cafe",
-            "rest_stop",
-            "other"
-          ]
-        },
-        "note": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "note_original": {
-          "type": "string",
-          "description": "Original-language note when 'note' was translated (Thai in this dataset)."
-        },
-        "location": {
-          "$ref": "#/$defs/location"
-        },
-        "needs_review": {
-          "type": "boolean"
-        },
-        "review_note": {
-          "type": "string"
-        }
-      }
-    },
-    "foodItem": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "order",
-        "name",
-        "meal",
-        "cuisine",
-        "note"
-      ],
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "order": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "name": {
-          "type": "string"
-        },
-        "meal": {
-          "enum": [
-            "breakfast",
-            "lunch",
-            "dinner",
-            "snack",
-            "takeaway",
-            "unspecified"
-          ]
-        },
-        "cuisine": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "note": {
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "note_original": {
-          "type": "string"
-        },
-        "location": {
-          "$ref": "#/$defs/location"
-        },
-        "needs_review": {
-          "type": "boolean"
-        },
-        "review_note": {
-          "type": "string"
-        },
-        "option_group": {
-          "type": "string",
-          "description": "Shared id for food items that are alternatives for the same meal slot (e.g. 'd04-lunch')."
-        },
-        "is_option": {
-          "type": "boolean",
-          "description": "True on items added as an alternative to the group's first item. Omitted means false."
-        }
+        "id": { "type": "string", "pattern": "^d\\d{2}-i\\d{2}$" },
+        "order": { "type": "integer", "minimum": 1 },
+        "kind": { "enum": ["place", "train", "other"] },
+        "title": { "type": "string", "minLength": 1 },
+        "category": { "enum": ["museum", "shopping", "nature", "shrine_temple", "park", "attraction", "theme_park", "transit_hub", "cafe", "other"] },
+        "duration": { "type": "string" },
+        "arrive": { "type": "string" },
+        "leave": { "type": "string" },
+        "note": { "type": "string" },
+        "travel_note": { "type": "string" },
+        "location": { "$ref": "#/$defs/location" }
       }
     },
     "day": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "day_number",
-        "date",
-        "weekday",
-        "day_type",
-        "travel_city",
-        "sleep_city",
-        "accommodation_id",
-        "flight_ids",
-        "transport",
-        "sightseeing",
-        "food",
-        "todos",
-        "notes",
-        "location"
-      ],
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "day_number", "date", "weekday", "city", "stay_id", "flight_ids", "items"],
       "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^day-\\d{2}$"
-        },
-        "day_number": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "date": {
-          "$ref": "#/$defs/isoDate"
-        },
-        "weekday": {
-          "enum": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday"
-          ]
-        },
-        "day_type": {
-          "enum": [
-            "arrival",
-            "sightseeing",
-            "road_trip",
-            "transit",
-            "free",
-            "departure"
-          ],
-          "description": "Derived label for UI styling; not a column in the source."
-        },
-        "travel_city": {
-          "type": "string",
-          "description": "Main city/area explored that day."
-        },
-        "sleep_city": {
-          "type": "string",
-          "description": "Where the night is spent ('Home' on the departure day)."
-        },
-        "accommodation_id": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "description": "FK to accommodations[].id; null when not sleeping in the destination."
-        },
-        "flight_ids": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "FKs to flights[].id that land or depart on this plan day."
-        },
-        "transport": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/transportLeg"
-          }
-        },
-        "sightseeing": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/place"
-          }
-        },
-        "food": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/foodItem"
-          }
-        },
-        "todos": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Open action items found in the notes."
-        },
-        "notes": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "source_text": {
-          "type": "object",
-          "description": "Raw CSV cell text, kept for traceability.",
-          "additionalProperties": false,
-          "properties": {
-            "travel": {
-              "type": "string"
-            },
-            "sightseeing": {
-              "type": "string"
-            },
-            "food": {
-              "type": "string"
-            },
-            "travel_2": {
-              "type": "string"
-            },
-            "hotel": {
-              "type": "string"
-            }
-          }
-        },
-        "location": {
-          "$ref": "#/$defs/location",
-          "description": "Area pin for the day; drives overview map and weather."
-        }
+        "id": { "type": "string", "pattern": "^day-\\d{2}$" },
+        "day_number": { "type": "integer", "minimum": 1 },
+        "date": { "$ref": "#/$defs/date" },
+        "weekday": { "enum": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] },
+        "city": { "type": "string", "minLength": 1 },
+        "stay_id": { "type": ["string", "null"] },
+        "flight_ids": { "type": "array", "items": { "type": "string" } },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
+        "location": { "$ref": "#/$defs/location" }
       }
     }
   }

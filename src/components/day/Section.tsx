@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy, MapPin } from "lucide-react";
-import { mapsUrl } from "../../data";
+import { mapLink } from "../../data";
 import type { Location } from "../../types";
 import { CARD } from "../../lib/style";
 
@@ -15,12 +15,12 @@ export const Section = ({ title, children }: { title: string; children: ReactNod
 
 /** Small tinted pill; the outer link keeps a 44px tap target. */
 export function MapsLink({ loc }: { loc: Location | null | undefined }) {
-  const url = mapsUrl(loc);
-  if (!url) return null;
+  const link = mapLink(loc);
+  if (!link) return null;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="group -mb-2 inline-flex min-h-11 items-center">
+    <a href={link.url} target="_blank" rel="noopener noreferrer" className="group -mb-2 inline-flex min-h-11 items-center">
       <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary motion-safe:transition-transform group-active:scale-95">
-        <MapPin aria-hidden className="size-3.5" strokeWidth={2.25} />Open in Google Maps
+        <MapPin aria-hidden className="size-3.5" strokeWidth={2.25} />Open in {link.label}
       </span>
     </a>
   );
@@ -66,7 +66,7 @@ export function CopyButton({ text }: { text: string }) {
   );
 }
 
-/** Action pills under a card: copy name, plus Google Maps when enabled. */
+/** Action pills under a card: copy name, plus the map link (Amap / Google Maps) when there is one. */
 export const CardActions = ({ name, loc }: { name: string; loc: Location | null | undefined }) => (
   <div className="flex flex-wrap items-center gap-x-2">
     <CopyButton text={name} />

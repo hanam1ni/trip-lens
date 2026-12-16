@@ -1,14 +1,18 @@
 // One-off thumbnail fetcher (NOT part of `npm run build`). Wikimedia/Wikidata only.
-// Usage: node scripts/fetch-images.mjs [--force] [--dry] [--only id1,id2]
-// Writes public/images/<id>.<ext> and src/data/images.json (id -> file name).
-// Hard rule: an item is accepted only if a Wikidata entity (in Japan, with P18) matches by
+// Usage: node scripts/fetch-images.mjs --trip <id> --country <WikidataQID> [--force] [--dry] [--only id1,id2]
+//   e.g. --country Q148 for China, Q17 for Japan.
+// Writes public/images/<trip>/<id>.<ext> and src/data/trips/<trip>/images.json (id -> file name).
+// Hard rule: an item is accepted only if a Wikidata entity (in --country, with P18) matches by
 // name AND location. Anything uncertain is skipped.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from "node:fs";
 import { extname } from "node:path";
 
-const TRIP = new URL("../src/data/trip.json", import.meta.url);
-const OUT_DIR = new URL("../public/images/", import.meta.url);
-const MANIFEST = new URL("../src/data/images.json", import.meta.url);
+const arg = (n) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null);
+const TRIP_ID = arg("--trip"), COUNTRY = arg("--country");
+if (!TRIP_ID || !COUNTRY) { console.error("Usage: node scripts/fetch-images.mjs --trip <id> --country <WikidataQID> [--force] [--dry] [--only ids]"); process.exit(2); }
+const TRIP = new URL(`../src/data/trips/${TRIP_ID}/trip.json`, import.meta.url);
+const OUT_DIR = new URL(`../public/images/${TRIP_ID}/`, import.meta.url);
+const MANIFEST = new URL(`../src/data/trips/${TRIP_ID}/images.json`, import.meta.url);
 const UA = "TripLens/0.1 (personal trip site)";
 const force = process.argv.includes("--force");
 const dry = process.argv.includes("--dry");
@@ -16,46 +20,19 @@ const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const MAX_BYTES = 60 * 1024;
 
-// Items that are generic / chains / not a specific place: never looked up.
-const SKIP = {
-  "acc-01": "private home",
-  "d02-s01": "chain store",
-  "d02-s07": "chain (Starbucks)",
-  "d03-s08": "generic rest stop",
-  "d09-f01": "generic (lunch in Fukushima)",
-  "d09-f02": "generic (lunch along Bandai Skyline)",
-  "d10-f01": "generic (breakfast in Koriyama)",
-  "d06-s03": "ticket office, not a place with a photo",
-  "d08-f02": "generic snack",
-  "d06-f05": "generic takeaway",
-  "d07-f04": "generic snack",
-};
-// Search-term overrides (candidate generation only; acceptance still needs name+location checks).
-const QUERY = {
-  "d01-s01": ["Nebuta Museum Warasse"],
-  "d02-s06": ["Hirosaki City Library", "弘前市立図書館"],
-  "d03-s07": ["Lake Towada"],
-};
-// Hand-picked Commons files (owner-approved), used as-is without the name/location checks.
-const MANUAL = {
-  "d05-s01": { file: "Tsurunoyu Onsen 01.jpg", wikidata_id: "Q11675866" }, // Category:Tsurunoyu Onsen (Akita)
-  "d03-s03": { file: "Sukayu Jigokunuma 20221114.JPG", wikidata_id: null }, // Hakkoda, on the day-3 route
-  "d03-s09": { file: "Akita Dog Visitor Center 20200613.jpg", wikidata_id: null }, // pin is at this building
-};
+// Per-item overrides, keyed by item id (e.g. "d02-i01"). SKIP: never look up. QUERY: extra search terms.
+// MANUAL: hand-picked Commons file used as-is, e.g. { file: "Name.jpg", wikidata_id: null }.
+const SKIP = {};
+const QUERY = {};
+const MANUAL = {};
 // Natural/large features get the looser 5 km radius.
-const LARGE = new Set(["nature", "scenic_route", "onsen", "park", "town"]);
+const LARGE = new Set(["nature", "park"]);
 
 const trip = JSON.parse(readFileSync(TRIP, "utf8"));
-const accById = Object.fromEntries(trip.accommodations.map((a) => [a.id, a]));
-
 const items = [];
-for (const a of trip.accommodations) {
-  items.push({ id: a.id, name: a.name, kind: "accommodation", loc: a.location, ctx: a.city, anchor: null, cat: "hotel" });
-}
-for (const d of trip.days) {
-  for (const p of d.sightseeing) items.push({ id: p.id, name: p.name, kind: "place", loc: p.location, ctx: d.travel_city, anchor: d.location, cat: p.category });
-  for (const f of d.food) items.push({ id: f.id, name: f.name, kind: "food", loc: f.location, ctx: d.travel_city, anchor: d.location, cat: "food" });
-}
+for (const st of trip.stays) items.push({ id: st.id, name: st.name.replace(/\s*\([^)]*\)/g, ""), kind: "stay", loc: st.location, ctx: st.city, anchor: null, cat: "hotel" });
+for (const d of trip.days)
+  for (const it of d.items) if (it.kind === "place") items.push({ id: it.id, name: it.title.replace(/\s*\([^)]*\)/g, ""), kind: "place", loc: it.location, ctx: d.city, anchor: d.location, cat: it.category });
 
 const hasCoord = (l) => l && typeof l.lat === "number" && typeof l.lng === "number";
 const km = (a, b) => {
@@ -111,7 +88,7 @@ function entityInfo(e) {
   return {
     id: e.id, labels: [...labels], label: e.labels?.en?.value ?? e.labels?.ja?.value ?? e.id, names: [...names],
     coord: c ? { lat: c.latitude, lng: c.longitude } : null,
-    p18: claim(e, "P18"), japan: country.includes("Q17"),
+    p18: claim(e, "P18"), inCountry: country.includes(COUNTRY),
   };
 }
 
@@ -143,7 +120,7 @@ async function decide(it) {
   const radius = large ? 5 : 2;
   const good = [];
   for (const c of cands) {
-    if (!c.match || !c.p18 || !c.japan || !c.coord) continue;
+    if (!c.match || !c.p18 || !c.inCountry || !c.coord) continue;
     if (here) {
       const d = km(c.coord, here);
       if (d <= radius) good.push({ ...c, why: `${c.match} name match, ${d.toFixed(2)} km from item coords (limit ${radius})`, dist: d });
@@ -152,7 +129,7 @@ async function decide(it) {
       if (d <= 30) good.push({ ...c, why: `exact name match, no item coords; ${d.toFixed(1)} km from day location (limit 30)`, dist: d });
     }
   }
-  if (good.length === 0) return { reason: cands.some((c) => c.match) ? "name matched but failed location/P18/Japan check" : "no name-matching Wikidata entity", log };
+  if (good.length === 0) return { reason: cands.some((c) => c.match) ? "name matched but failed location/P18/country check" : "no name-matching Wikidata entity", log };
   // If several qualify, prefer those whose primary label equals the item name; still skip if >1 remain.
   if (good.length > 1 && good.some((g) => g.labelMatch)) good.splice(0, good.length, ...good.filter((g) => g.labelMatch));
   const uniq = new Set(good.map((g) => g.id));

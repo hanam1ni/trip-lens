@@ -17,7 +17,7 @@ export function Layout() {
   return (
     <div onClickCapture={() => setNavDir()} className="pb-[var(--tabbar-h)]">
       <Outlet />
-      <nav aria-label="Tabs" className="tabbar fixed inset-x-0 bottom-0 z-[1100] rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-8px_rgb(74_52_34/0.18)]">
+      <nav aria-label="Tabs" className="tabbar fixed inset-x-0 bottom-0 z-[1100] rounded-t-3xl bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-8px_rgb(20_55_90/0.2)]">
         <div className="relative mx-auto grid max-w-3xl grid-cols-3">
           <span aria-hidden className="tab-pill pointer-events-none absolute top-2 left-0 flex w-1/3 justify-center" style={{ transform: `translateX(${idx * 100}%)` }}>
             <span className="block h-8 w-16 rounded-full bg-primary-soft" />

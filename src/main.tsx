@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { createHashRouter, Navigate, RouterProvider, useParams } from "react-router-dom";
 import "./index.css";
 import { WeatherProvider } from "./lib/weather";
+import { TripProvider } from "./lib/tripContext";
+import { DEFAULT_TRIP_ID } from "./trips";
 import { Layout } from "./components/Layout";
 import { Today } from "./pages/Today";
 import { Trip } from "./pages/Trip";
@@ -29,8 +31,11 @@ const router = createHashRouter([
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <WeatherProvider>
-      <RouterProvider router={router} />
-    </WeatherProvider>
+    {/* Trip selector comes later: swap this id (state/URL) to switch trips. */}
+    <TripProvider tripId={DEFAULT_TRIP_ID}>
+      <WeatherProvider>
+        <RouterProvider router={router} />
+      </WeatherProvider>
+    </TripProvider>
   </StrictMode>,
 );

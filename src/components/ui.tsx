@@ -25,8 +25,7 @@ export const InfoTile = ({ label, children, sub }: { label: string; children: Re
   </div>
 );
 
-const LEAF = "M50 4 57 20 65 16 62 38 76 24 80 32 94 28 88 46 96 50 74 64 78 72 56 68 52 82 52 98 48 98 48 82 44 68 22 72 26 64 4 50 12 46 6 28 20 32 24 24 38 38 35 16 43 20Z";
-const LEAVES: { x: number; y: number; s: number; r: number; o: string }[] = [
+const FLAKES: { x: number; y: number; s: number; r: number; o: string }[] = [
   { x: 70, y: 6, s: 34, r: 18, o: "fill-white/25" },
   { x: 86, y: 34, s: 20, r: -24, o: "fill-accent/70" },
   { x: 58, y: 40, s: 16, r: 40, o: "fill-white/15" },
@@ -34,13 +33,15 @@ const LEAVES: { x: number; y: number; s: number; r: number; o: string }[] = [
   { x: 44, y: 10, s: 12, r: -30, o: "fill-white/20" },
   { x: 6, y: 58, s: 14, r: 22, o: "fill-white/10" },
 ];
+// Six-armed flake: three thin bars crossing at the centre, drawn in a 100x100 box.
+const FLAKE = "M47 2h6v96h-6ZM2 47h96v6H2ZM15 15l4-4 70 70-4 4ZM85 15l-4-4-70 70 4 4Z";
 
-/** Decorative maple-leaf scatter for heroes without a photo (percent-based so it scales with the box). */
-export const MapleArt = () => (
+/** Decorative snowflake scatter for heroes without a photo (percent-based so it scales with the box). */
+export const SnowArt = () => (
   <svg aria-hidden className="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="xMaxYMid slice">
-    {LEAVES.map((l, i) => (
+    {FLAKES.map((l, i) => (
       <g key={i} transform={`translate(${l.x} ${l.y}) rotate(${l.r} ${l.s / 2} ${l.s / 2}) scale(${l.s / 100})`}>
-        <path d={LEAF} className={`${l.o} ${i % 2 ? "leaf-sway" : ""}`} style={{ animationDelay: `${i * -1.3}s` }} />
+        <path d={FLAKE} className={`${l.o} ${i % 2 ? "leaf-sway" : ""}`} style={{ animationDelay: `${i * -1.3}s` }} />
       </g>
     ))}
   </svg>

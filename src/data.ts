@@ -1,17 +1,30 @@
-import raw from "./data/trip.json";
-import type { Accommodation, Day, Flight, Trip, Location } from "./types";
+import type { Location } from "./types";
 
-// Shape is enforced at build time by scripts/validate.mjs (Ajv) against schema/trip.schema.json.
-export const trip = raw as unknown as Trip;
-
-export const accById = (id: string | null): Accommodation | undefined =>
-  id ? trip.accommodations.find((a) => a.id === id) : undefined;
-export const flightById = (id: string): Flight | undefined => trip.flights.find((f) => f.id === id);
-export const dayByNumber = (n: number): Day | undefined => trip.days.find((d) => d.day_number === n);
-
+// Trip-independent helpers. Trip data itself comes from useTrip() (src/lib/tripContext.tsx).
 export interface Coord { lat: number; lng: number }
 export const coord = (l: Location | null | undefined): Coord | null =>
   l && typeof l.lat === "number" && typeof l.lng === "number" ? { lat: l.lat, lng: l.lng } : null;
+
+export interface MapLink { url: string; label: string }
+
+const PROVIDERS: [RegExp, string][] = [
+  [/(^|\.)amap\.com$/, "Amap"],
+  [/(^|\.)google\.[a-z.]+$|(^|\.)goo\.gl$/, "Google Maps"],
+];
+
+/** The map button for a location: the sheet's own link (labelled by provider) wins, else a Google Maps search from maps_query. */
+export const mapLink = (l: Location | null | undefined): MapLink | null => {
+  if (!l || l.maps_link_disabled) return null;
+  if (l.link) {
+    try {
+      const u = new URL(l.link);
+      if (u.protocol === "https:" || u.protocol === "http:")
+        return { url: u.href, label: PROVIDERS.find(([re]) => re.test(u.hostname))?.[1] ?? "Map" };
+    } catch { /* fall through to search */ }
+  }
+  const url = mapsUrl(l);
+  return url ? { url, label: "Google Maps" } : null;
+};
 
 export const mapsUrl = (l: Location | null | undefined): string | null => {
   if (!l || l.maps_link_disabled) return null;

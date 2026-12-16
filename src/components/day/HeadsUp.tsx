@@ -1,12 +1,14 @@
 import { Bed, BellRing, DoorOpen, Info, KeyRound, Plane, Square, type LucideIcon } from "lucide-react";
 import type { Day } from "../../types";
+import { useTrip } from "../../lib/tripContext";
 import { headsUpFor } from "../../lib/tripState";
 
 // tripState emits emoji keys; map them to line icons here so the logic module stays untouched.
 const ICON: Record<string, LucideIcon> = { "✈️": Plane, "🧳": DoorOpen, "🔑": KeyRound, "🛏": Bed, "☑️": Square };
 
 export function HeadsUp({ day }: { day: Day }) {
-  const ev = headsUpFor(day);
+  const { trip } = useTrip();
+  const ev = headsUpFor(trip, day);
   if (!ev.length) return null;
   return (
     <section aria-label="Heads-up" className="rounded-3xl bg-accent-soft p-4 text-sm">

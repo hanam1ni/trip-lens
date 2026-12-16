@@ -1,45 +1,45 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* "Aomori autumn" palette. Tints are pre-mixed over white (11–16%) so text contrast stays predictable. */
+/* Cool winter palette: glacier blue, ice cyan, spruce teal on a frosted white. Tints are pre-mixed over white (11–16%) so text contrast stays predictable. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --color-primary: #b83a2e;
-  --color-primary-soft: #f7e9e8;
-  --color-accent: #e0a526;
-  --color-accent-soft: #faf1dc;
-  --color-accent-ink: #7a5200;
-  --color-secondary: #2f5d50;
-  --color-secondary-soft: #e8edec;
-  --color-paper: #fbf7f2;
+  --color-primary: #1f5f8b;
+  --color-primary-soft: #e4eff7;
+  --color-accent: #7fcbea;
+  --color-accent-soft: #e2f3fa;
+  --color-accent-ink: #0b5675;
+  --color-secondary: #1f6f6b;
+  --color-secondary-soft: #e3f0ef;
+  --color-paper: #f4f8fb;
   --color-surface: #ffffff;
-  --color-ink: #2b2420;
-  --color-muted: #7a6e66;
-  --color-neutral-soft: #f4eee7;
-  --color-line: #ede5dc;
-  --shadow-card: 0 1px 2px rgb(74 52 34 / 0.04), 0 8px 24px -8px rgb(74 52 34 / 0.14);
-  --shadow-float: 0 2px 6px rgb(74 52 34 / 0.08), 0 10px 28px -6px rgb(74 52 34 / 0.18);
+  --color-ink: #1a2733;
+  --color-muted: #5f7080;
+  --color-neutral-soft: #ebf1f6;
+  --color-line: #dde6ee;
+  --shadow-card: 0 1px 2px rgb(20 55 90 / 0.05), 0 8px 24px -8px rgb(20 55 90 / 0.16);
+  --shadow-float: 0 2px 6px rgb(20 55 90 / 0.09), 0 10px 28px -6px rgb(20 55 90 / 0.2);
 }
 
 :root { --tabbar-h: calc(64px + env(safe-area-inset-bottom)); }
 html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-paper font-sans text-ink antialiased; }
 .pin { display:flex; align-items:center; justify-content:center; border-radius:9999px; border:2px solid #fff;
-  color:#fff; font-weight:700; font-size:11px; box-shadow:0 2px 6px rgb(74 52 34 / .4); white-space:nowrap; }
+  color:#fff; font-weight:700; font-size:11px; box-shadow:0 2px 6px rgb(20 55 90 / .4); white-space:nowrap; }
 .pin svg { width:15px; height:15px; }
 .pin-active { outline:3px solid var(--color-accent); }
 .map-screen { height: calc(100vh - var(--tabbar-h)); height: calc(100dvh - var(--tabbar-h)); }
-.skeleton { position:relative; overflow:hidden; background:#efe8e0; }
+.skeleton { position:relative; overflow:hidden; background:#e1eaf1; }
 
-/* Hero fallback: crimson → deep maple with a gold glow, leaves drawn on top as inline SVG. */
+/* Hero fallback: deep glacier-blue gradient with an ice glow, snowflakes drawn on top as inline SVG. */
 .hero-art {
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(224 165 38 / .55), transparent 55%),
-    linear-gradient(150deg, var(--color-primary) 10%, #8e2c22 60%, #5e1f17);
+    radial-gradient(120% 90% at 100% 0%, rgb(127 203 234 / .6), transparent 55%),
+    linear-gradient(150deg, var(--color-primary) 10%, #164a6e 60%, #0e3049);
 }
 
 /* Leaflet: brand font, soft rounded popups and controls. */
-.leaflet-container { font-family: var(--font-sans); background: #efe8e0; }
+.leaflet-container { font-family: var(--font-sans); background: #e1eaf1; }
 .leaflet-popup-content-wrapper { border-radius: 20px; box-shadow: var(--shadow-float); color: var(--color-ink); }
 .leaflet-popup-content { margin: 14px 16px; font-size: 14px; line-height: 1.4; }
 .leaflet-popup-tip { box-shadow: none; }

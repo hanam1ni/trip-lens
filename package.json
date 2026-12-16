@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "validate": "node scripts/validate.mjs",
+    "import-xlsx": "node scripts/import-xlsx.mjs",
     "geocode": "node scripts/geocode.mjs",
     "fetch-images": "node scripts/fetch-images.mjs",
     "build": "npm run validate && tsc -b && vite build",
