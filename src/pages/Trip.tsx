@@ -32,7 +32,7 @@ export function Trip() {
         <header className="space-y-2 px-1">
           <h2 className="text-xl leading-tight font-extrabold tracking-tight">{t.title}</h2>
           <div className="flex flex-wrap gap-1.5">
-            <Pill icon={CalendarDays} tone="primary">
+            <Pill icon={CalendarDays} tone="secondary">
               {fmtDate(t.start_date, { day: "numeric", month: "short" })} – {fmtDate(t.end_date, { day: "numeric", month: "short", year: "numeric" })}
             </Pill>
             <Pill icon={Moon} tone="secondary">{t.day_count} days / {t.night_count} nights</Pill>
@@ -59,7 +59,7 @@ export function Trip() {
                     to={`/trip/day/${d.day_number}`}
                     viewTransition
                     ref={isToday ? todayRef : undefined}
-                    className={`flex min-h-[44px] items-center gap-3 rounded-3xl bg-surface p-3 shadow-card ${TAP} ${isToday ? "ring-2 ring-accent" : ""}`}
+                    className={`flex min-h-[44px] items-center gap-3 rounded-3xl bg-surface p-3 shadow-card ${TAP} ${isToday ? "ring-2 ring-primary" : "ring-1 ring-line"}`}
                   >
                     <DayThumb day={d} className="size-[76px] shrink-0 self-start rounded-2xl" />
                     <div className="min-w-0 flex-1">
@@ -82,7 +82,7 @@ export function Trip() {
                         {isFreeDay(trip, d) ? "Free day" : [stops ? `${stops} ${stops === 1 ? "stop" : "stops"}` : null, dayFlights(trip, d).length ? `${dayFlights(trip, d).length} ${dayFlights(trip, d).length === 1 ? "flight" : "flights"}` : null].filter(Boolean).join(" · ")}
                       </div>
                     </div>
-                    <ChevronRight aria-hidden className="size-5 shrink-0 text-muted/60" />
+                    <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
                   </Link>
                 </li>
               );

@@ -20,5 +20,5 @@ export function Hero({ ids = [], alt = "", tall = false, children }: { ids?: str
 
 /** White rounded sheet that overlaps the bottom of a Hero. */
 export const Sheet = ({ children }: { children: ReactNode }) => (
-  <div className="relative mx-3 -mt-14 space-y-3 rounded-3xl bg-surface p-5 shadow-float">{children}</div>
+  <div className="relative mx-3 -mt-14 space-y-3 rounded-3xl bg-surface p-5 shadow-float ring-1 ring-line">{children}</div>
 );

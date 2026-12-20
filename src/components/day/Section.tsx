@@ -58,7 +58,7 @@ export function CopyButton({ text }: { text: string }) {
   const Icon = copied ? Check : Copy;
   return (
     <button type="button" onClick={onClick} aria-label={`Copy name: ${text}`} className="group -mb-2 inline-flex min-h-11 items-center">
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary motion-safe:transition-transform group-active:scale-95">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-soft px-3 py-1.5 text-xs font-semibold text-ink motion-safe:transition-transform group-active:scale-95">
         <Icon aria-hidden className="size-3.5" strokeWidth={2.25} />
         <span aria-live="polite">{copied ? "Copied" : "Copy name"}</span>
       </span>
