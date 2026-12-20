@@ -233,10 +233,11 @@ const days = rawDays.map((rd, i) => {
     const order = items.length + 1, itemId = `${id}-i${pad(order)}`;
     const common = { id: itemId, order, title, ...opt$("duration", row.spent), ...opt$("note", row.note) };
     if (/^(?:high[- ]speed\s+)?train\b/i.test(title)) {
-      // booking sentences are never copied; the departure sentence becomes the item's time
-      const sentences = row.travel.split(/(?<=\.)\s+|\n/).map((x) => x.trim()).filter(Boolean);
+      // booking lines are never copied; the departure time is lifted onto the item.
+      // Keep the sheet's own line breaks so bullet lists stay intact.
+      const lines = row.travel.split(/\n/).map((x) => x.trim()).filter(Boolean);
       const depart = row.travel.match(/departs[^.\d]*?(\d{1,2}:\d{2})/i)?.[1];
-      const rest = sentences.filter((x) => !/booking/i.test(x) && !/^departs\b/i.test(x)).join(" ");
+      const rest = lines.filter((x) => !/booking/i.test(x)).join("\n");
       items.push({ ...common, kind: "train", ...(depart ? { arrive: depart.padStart(5, "0") } : {}), ...opt$("travel_note", rest) });
       continue;
     }

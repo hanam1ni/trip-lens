@@ -3,10 +3,11 @@ import { DoorOpen, Navigation, Plane } from "lucide-react";
 import type { Day, Flight, Item, Stay } from "../../types";
 import { useTrip } from "../../lib/tripContext";
 import { CATEGORY_ICON, CATEGORY_TONE, KIND_ICON } from "../../lib/style";
-import { lowerFirst, railLabel, tzLabel } from "../../lib/format";
+import { lowerFirst, present, railLabel, tzLabel } from "../../lib/format";
 import { checkoutsOn, dayFlights } from "../../lib/tripState";
 import { Thumb } from "../Thumb";
 import { IconTile } from "../ui";
+import { NoteText } from "./NoteText";
 import { card, CardActions, Row, Section } from "./Section";
 
 /** One timeline row: time on the left, card on the right. */
@@ -43,15 +44,16 @@ function FlightRow({ f }: { f: Flight }) {
 function ItemRow({ it }: { it: Item }) {
   const Icon = it.kind === "place" ? CATEGORY_ICON[it.category ?? "other"] : KIND_ICON[it.kind];
   const tone = it.kind === "place" ? CATEGORY_TONE(it.category ?? "other") : "neutral";
-  const meta = [it.duration, it.leave && `leave ${lowerFirst(it.leave)}`].filter(Boolean).join(" · ");
+  const duration = present(it.duration), leave = present(it.leave);
+  const meta = [duration, leave && `leave ${lowerFirst(leave)}`].filter(Boolean).join(" · ");
   return (
     <Slot time={railLabel(it.arrive, it.duration)}>
       <Thumb id={it.id} alt={it.title} />
       <Row tile={<IconTile icon={Icon} tone={tone} />} title={it.title} meta={meta || undefined}>
-        {it.note && <div>{it.note}</div>}
+        {it.note && <NoteText text={it.note} />}
         {it.travel_note && (
           <div className="flex items-start gap-1.5 text-muted">
-            <Navigation aria-hidden className="mt-0.5 size-3.5 shrink-0" /><span>{it.travel_note}</span>
+            <Navigation aria-hidden className="mt-0.5 size-3.5 shrink-0" /><NoteText text={it.travel_note} />
           </div>
         )}
         {it.kind === "place" && <CardActions name={it.title} loc={it.location} />}
