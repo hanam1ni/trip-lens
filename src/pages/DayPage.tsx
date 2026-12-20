@@ -60,7 +60,7 @@ export function DayPage() {
           <Sheet>
             <div className="flex flex-wrap gap-1.5">
               {isToday && <Pill icon={Star} tone="solid-accent">Today</Pill>}
-              {stops > 0 && <Pill icon={ListChecks} tone="primary">{stops} {stops === 1 ? "stop" : "stops"}</Pill>}
+              {stops > 0 && <Pill icon={ListChecks} tone="secondary">{stops} {stops === 1 ? "stop" : "stops"}</Pill>}
             </div>
             <h1 className="text-[26px] leading-tight font-extrabold tracking-tight">
               <span className="vt-title inline-block" style={{ "--vt": `day-title-${day.day_number}` } as CSSProperties}>Day {day.day_number}</span>

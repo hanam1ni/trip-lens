@@ -21,7 +21,7 @@ export function StayCard({ day, title = "Where we stay" }: { day: Day; title?: s
         <Row tile={<IconTile icon={Bed} tone="secondary" />} title={stay.name} meta={stay.city} />
         <div className="mt-3 flex flex-wrap gap-1.5">
           <Pill icon={Moon} tone="secondary">Night {nightX} of {stay.nights}</Pill>
-          {stay.meal_plan && <Pill icon={UtensilsCrossed} tone="accent">{titleCase(stay.meal_plan)}</Pill>}
+          {stay.meal_plan && <Pill icon={UtensilsCrossed} tone="neutral">{titleCase(stay.meal_plan)}</Pill>}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <InfoTile label="Check-in" sub={stay.check_in_window}>{fmtDate(stay.check_in, dm)}</InfoTile>

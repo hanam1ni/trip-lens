@@ -43,7 +43,7 @@ function FlightRow({ f }: { f: Flight }) {
 
 function ItemRow({ it }: { it: Item }) {
   const Icon = it.kind === "place" ? CATEGORY_ICON[it.category ?? "other"] : KIND_ICON[it.kind];
-  const tone = it.kind === "place" ? CATEGORY_TONE(it.category ?? "other") : "neutral";
+  const tone = it.kind === "place" ? CATEGORY_TONE(it.category ?? "other") : it.kind === "train" ? "primary" : "neutral";
   const duration = present(it.duration), leave = present(it.leave);
   const meta = [duration, leave && `leave ${lowerFirst(leave)}`].filter(Boolean).join(" · ");
   return (

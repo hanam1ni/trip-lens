@@ -11,7 +11,7 @@ export const IconTile = ({ icon: I, tone = "primary", size = "md" }: { icon: Luc
 
 /** Soft tinted status pill with an optional icon. */
 export const Pill = ({ icon: I, tone = "neutral", children, className = "" }: { icon?: LucideIcon; tone?: Tone | "solid-accent"; children: ReactNode; className?: string }) => (
-  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${tone === "solid-accent" ? "bg-accent text-ink" : TONE[tone]} ${className}`}>
+  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${tone === "solid-accent" ? "bg-primary text-white" : TONE[tone]} ${className}`}>
     {I && <I aria-hidden className="size-3.5" strokeWidth={2.25} />}{children}
   </span>
 );
@@ -27,9 +27,9 @@ export const InfoTile = ({ label, children, sub }: { label: string; children: Re
 
 const FLAKES: { x: number; y: number; s: number; r: number; o: string }[] = [
   { x: 70, y: 6, s: 34, r: 18, o: "fill-white/25" },
-  { x: 86, y: 34, s: 20, r: -24, o: "fill-accent/70" },
+  { x: 86, y: 34, s: 20, r: -24, o: "fill-white/40" },
   { x: 58, y: 40, s: 16, r: 40, o: "fill-white/15" },
-  { x: 80, y: 62, s: 26, r: -8, o: "fill-accent/45" },
+  { x: 80, y: 62, s: 26, r: -8, o: "fill-white/30" },
   { x: 44, y: 10, s: 12, r: -30, o: "fill-white/20" },
   { x: 6, y: 58, s: 14, r: 22, o: "fill-white/10" },
 ];

@@ -36,13 +36,13 @@ export function Weather({ day, full = false }: { day: Day; full?: boolean }) {
   if (!full)
     return (
       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-neutral-soft px-2 py-1 text-xs font-bold whitespace-nowrap text-ink" title={label}>
-        <I aria-hidden className={`size-3.5 ${sunny ? "text-accent-ink" : ""}`} strokeWidth={2.25} />
+        <I aria-hidden className={`size-3.5 ${sunny ? "text-secondary" : ""}`} strokeWidth={2.25} />
         <span>{t(v.w.max)}<span className="font-medium"> / {t(v.w.min)}</span></span>
       </span>
     );
   return (
     <div className="flex items-center gap-3">
-      <span aria-hidden className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${sunny ? "bg-accent-soft text-accent-ink" : "bg-neutral-soft text-ink"}`}>
+      <span aria-hidden className={`flex size-12 shrink-0 items-center justify-center rounded-2xl ${sunny ? "bg-secondary-soft text-secondary" : "bg-neutral-soft text-ink"}`}>
         <I className="size-6" />
       </span>
       <div className="min-w-0">
@@ -53,7 +53,7 @@ export function Weather({ day, full = false }: { day: Day; full?: boolean }) {
         </div>
         {(v.early || v.recorded || stale) && (
           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-            {v.early && <Pill tone="accent">Early forecast</Pill>}
+            {v.early && <Pill tone="secondary">Early forecast</Pill>}
             {v.recorded && <Pill>Past day</Pill>}
             {stale}
           </div>
