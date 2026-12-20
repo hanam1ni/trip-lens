@@ -51,7 +51,7 @@ export function Trip() {
           <ul className="space-y-3">
             {trip.days.map((d) => {
               const stay = stayById(d.stay_id);
-              const stops = d.items.length;
+              const stops = d.items.filter((i) => i.kind === "place").length;
               const isToday = d.day_number === today;
               return (
                 <li key={d.id}>

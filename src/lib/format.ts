@@ -30,13 +30,17 @@ export const fmtLocalDT = (ldt: string, tz: string): string => {
 
 // ---- schedule time text. The sheet's own words are stored ("About 11:00", "Full day"); these only tidy them for display.
 const ABOUT = /^about\s+/i;
+const BLANK = /^[-–—]$/;
 export const stripAbout = (s: string): string => s.replace(ABOUT, "");
+/** Sheet placeholders such as "-" mean the cell was empty. */
+export const present = (s?: string): string | undefined => (s && !BLANK.test(s.trim()) ? s : undefined);
 export const clockOf = (s?: string): string | null => s?.match(/\b(\d{1,2}:\d{2})\b/)?.[1]?.padStart(5, "0") ?? null;
 /** Left-rail label: "~11:00" for approximate clock times, the raw words ("Full day") otherwise. */
 export const railLabel = (arrive?: string, duration?: string): string => {
-  const c = clockOf(arrive);
-  if (c) return `${arrive && ABOUT.test(arrive) ? "~" : ""}${c}`;
-  return arrive ? stripAbout(arrive) : duration && !/\d/.test(duration) ? stripAbout(duration) : "";
+  const a = present(arrive), d = present(duration);
+  const c = clockOf(a);
+  if (c) return `${a && ABOUT.test(a) ? "~" : ""}${c}`;
+  return a ? stripAbout(a) : d && !/\d/.test(d) ? stripAbout(d) : "";
 };
 export const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
