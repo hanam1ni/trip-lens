@@ -26,7 +26,7 @@ export function FlightCard({ f }: { f: Flight }) {
           <div className="font-bold">{f.direction === "outbound" ? "Outbound" : "Return"} · {f.flight_number}</div>
           <div className="truncate text-xs text-muted">{f.origin.city} → {f.destination.city}</div>
         </div>
-        <Pill tone={f.routing === "direct" ? "secondary" : "accent"} className="capitalize">{f.routing}</Pill>
+        <Pill tone={f.routing === "direct" ? "secondary" : "neutral"} className="capitalize">{f.routing}</Pill>
       </div>
       <div className="grid grid-cols-2 gap-2">
         <End label="Depart" a={f.origin} at={f.departure} />

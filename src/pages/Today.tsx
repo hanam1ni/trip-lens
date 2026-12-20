@@ -94,7 +94,7 @@ export function Today() {
               <div>
                 <Hero ids={placeIds(day)} alt={routeLabel(trip, day)} />
                 <Sheet>
-                  <Pill icon={CalendarDays} tone="accent">Today · Day {day.day_number} of {t.day_count}</Pill>
+                  <Pill icon={CalendarDays} tone="primary">Today · Day {day.day_number} of {t.day_count}</Pill>
                   <p className="text-2xl leading-tight font-extrabold tracking-tight">{longDate(day.date)}</p>
                   <RouteLine route={routeLabel(trip, day)} />
                   <div className="rounded-2xl bg-paper p-3"><Weather day={day} full /></div>
