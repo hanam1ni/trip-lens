@@ -18,7 +18,7 @@ export function MapsLink({ loc }: { loc: Location | null | undefined }) {
   const link = mapLink(loc);
   if (!link) return null;
   return (
-    <a href={link.url} target="_blank" rel="noopener noreferrer" className="group -mb-2 inline-flex min-h-11 items-center">
+    <a href={link.url} target="_blank" rel="noopener noreferrer" className="group -mb-2 inline-flex min-h-11 items-center rounded-full">
       <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary motion-safe:transition-transform group-active:scale-95">
         <MapPin aria-hidden className="size-3.5" strokeWidth={2.25} />Open in {link.label}
       </span>
@@ -57,7 +57,7 @@ export function CopyButton({ text }: { text: string }) {
   };
   const Icon = copied ? Check : Copy;
   return (
-    <button type="button" onClick={onClick} aria-label={`Copy name: ${text}`} className="group -mb-2 inline-flex min-h-11 items-center">
+    <button type="button" onClick={onClick} aria-label={`Copy name: ${text}`} className="group -mb-2 inline-flex min-h-11 items-center rounded-full">
       <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-soft px-3 py-1.5 text-xs font-semibold text-ink motion-safe:transition-transform group-active:scale-95">
         <Icon aria-hidden className="size-3.5" strokeWidth={2.25} />
         <span aria-live="polite">{copied ? "Copied" : "Copy name"}</span>

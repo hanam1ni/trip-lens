@@ -24,7 +24,7 @@ export function Layout() {
           </span>
           {TABS.map((t, i) => (
             <NavLink key={t.to} to={t.to} viewTransition
-              className={`relative flex min-h-16 flex-col items-center justify-start gap-1 pt-3 text-xs ${i === idx ? "font-bold text-primary" : "font-medium text-muted"}`}>
+              className={`relative flex min-h-16 flex-col items-center justify-start gap-1 rounded-2xl pt-3 text-xs ${i === idx ? "font-bold text-primary" : "font-medium text-muted"}`}>
               <t.icon aria-hidden className={`tab-icon size-6 ${i === idx ? "tab-icon-active" : ""}`} strokeWidth={i === idx ? 2.25 : 1.75} />
               {t.label}
             </NavLink>
