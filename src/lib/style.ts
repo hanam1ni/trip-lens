@@ -28,4 +28,4 @@ export const CARD = "rounded-3xl bg-surface p-4 shadow-card";
 export const BTN_PRIMARY = `inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-white shadow-card ${TAP}`;
 export const BTN_SOFT = `inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary-soft px-5 text-sm font-semibold text-primary ${TAP}`;
 /** Map colours: Leaflet writes these into SVG attributes, so they can't be CSS variables. Keep in sync with index.css. */
-export const MAP_ROUTE = "#5b7d94";
+export const MAP_ROUTE = "#2f7dff";
