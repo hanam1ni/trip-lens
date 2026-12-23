@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 
-/** Compact sticky per-tab title bar. The header stays transparent so iOS can draw the status bar through it; frost lives on an inner layer. */
+/** Compact sticky per-tab title bar with a solid paper fill. */
 export const TopBar = ({ children }: { children: ReactNode }) => (
-  <header className="sticky top-0 z-[1050] bg-transparent pt-[env(safe-area-inset-top)]">
-    <div aria-hidden="true" className="topbar-frost pointer-events-none absolute inset-0" />
-    <div className="relative z-10 mx-auto flex min-h-16 max-w-3xl items-center justify-between gap-2 px-4">{children}</div>
+  <header className="sticky top-0 z-[1050] bg-paper pt-[env(safe-area-inset-top)]">
+    <div className="mx-auto flex min-h-16 max-w-3xl items-center justify-between gap-2 px-4">{children}</div>
   </header>
 );
 
