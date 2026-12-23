@@ -12,11 +12,20 @@ import { IconTile } from "../ui";
 import { NoteText } from "./NoteText";
 import { card, CardActions, Row, Section } from "./Section";
 
-/** One timeline row: time on the left, card on the right. */
+const DOT: Record<SlotPhase, string> = {
+  past: "schedule-dot-past",
+  current: "schedule-dot-current schedule-dot-pulse",
+  upcoming: "schedule-dot-upcoming",
+};
+
+/** One timeline row: time, rail + dot, then the card. */
 const Slot = ({ time, phase, children }: { time: string; phase?: SlotPhase; children: ReactNode }) => (
-  <li className="flex gap-3">
-    <div className={`w-14 shrink-0 pt-4 text-right text-xs leading-tight font-bold tabular-nums ${phase === "current" ? "text-primary" : "text-muted"}`}>{time}</div>
-    <div className={`${card} min-w-0 flex-1 ${phase === "current" ? "ring-2 ring-primary" : ""} ${phase === "past" ? "opacity-70" : ""}`}>{children}</div>
+  <li className={`schedule-slot ${phase === "current" ? "schedule-slot-current" : ""}`} aria-current={phase === "current" ? "true" : undefined}>
+    <div className={`schedule-time ${phase === "current" ? "text-primary" : "text-muted"}`}>{time}</div>
+    <div className="schedule-rail" aria-hidden>
+      <span className={`schedule-dot ${phase ? DOT[phase] : "schedule-dot-past"}`} />
+    </div>
+    <div className={`${card} min-w-0 ${phase === "current" ? "ring-2 ring-primary" : ""} ${phase === "past" ? "opacity-70" : ""}`}>{children}</div>
   </li>
 );
 
@@ -66,10 +75,12 @@ function ItemRow({ it, phase }: { it: Item; phase?: SlotPhase }) {
 
 function NowMark({ clock }: { clock: string }) {
   return (
-    <li className="flex items-center gap-3" aria-current="time">
-      <div className="w-14 shrink-0 text-right text-xs font-bold text-primary tabular-nums">{clock}</div>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="size-2.5 shrink-0 rounded-full bg-primary" />
+    <li className="schedule-slot schedule-slot-now" aria-current="time">
+      <div className="schedule-time text-primary">{clock}</div>
+      <div className="schedule-rail" aria-hidden>
+        <span className="schedule-dot schedule-dot-now" />
+      </div>
+      <div className="schedule-now">
         <span className="h-0.5 flex-1 rounded-full bg-primary" />
         <span className="text-xs font-bold text-primary">Now</span>
       </div>
@@ -144,7 +155,7 @@ export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string
           {showPast ? "Hide earlier" : `Show ${pastCount} earlier`}
         </button>
       )}
-      <ol className="space-y-3">
+      <ol className="schedule-timeline">
         {entries.map((entry, i) => {
           const phase = phases[i];
           if (phase === "past" && !showPast) return null;
