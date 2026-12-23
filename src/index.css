@@ -144,6 +144,16 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   border-radius: 9999px;
   box-shadow: 0 0 0 3px var(--color-paper);
 }
+.schedule-dot-past { background: var(--color-muted); }
+.schedule-dot-upcoming {
+  background: var(--color-surface);
+  box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 5px var(--color-primary);
+}
+.schedule-dot-current {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 6px rgb(19 92 245 / 0.28);
+}
+.schedule-dot-now { background: var(--color-primary); }
 .schedule-slot-current .schedule-dot {
   width: 0.875rem;
   height: 0.875rem;

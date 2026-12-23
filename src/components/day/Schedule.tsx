@@ -13,9 +13,9 @@ import { NoteText } from "./NoteText";
 import { card, CardActions, Row, Section } from "./Section";
 
 const DOT: Record<SlotPhase, string> = {
-  past: "bg-muted",
-  current: "bg-primary schedule-dot-pulse",
-  upcoming: "bg-primary-soft ring-2 ring-primary",
+  past: "schedule-dot-past",
+  current: "schedule-dot-current schedule-dot-pulse",
+  upcoming: "schedule-dot-upcoming",
 };
 
 /** One timeline row: time, rail + dot, then the card. */
@@ -23,7 +23,7 @@ const Slot = ({ time, phase, children }: { time: string; phase?: SlotPhase; chil
   <li className={`schedule-slot ${phase === "current" ? "schedule-slot-current" : ""}`} aria-current={phase === "current" ? "true" : undefined}>
     <div className={`schedule-time ${phase === "current" ? "text-primary" : "text-muted"}`}>{time}</div>
     <div className="schedule-rail" aria-hidden>
-      <span className={`schedule-dot ${phase ? DOT[phase] : "bg-line"}`} />
+      <span className={`schedule-dot ${phase ? DOT[phase] : "schedule-dot-past"}`} />
     </div>
     <div className={`${card} min-w-0 ${phase === "current" ? "ring-2 ring-primary" : ""} ${phase === "past" ? "opacity-70" : ""}`}>{children}</div>
   </li>
@@ -78,7 +78,7 @@ function NowMark({ clock }: { clock: string }) {
     <li className="schedule-slot schedule-slot-now" aria-current="time">
       <div className="schedule-time text-primary">{clock}</div>
       <div className="schedule-rail" aria-hidden>
-        <span className="schedule-dot schedule-dot-now bg-primary" />
+        <span className="schedule-dot schedule-dot-now" />
       </div>
       <div className="schedule-now">
         <span className="h-0.5 flex-1 rounded-full bg-primary" />
