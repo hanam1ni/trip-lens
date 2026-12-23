@@ -29,7 +29,8 @@ const prefersReducedMotion = () =>
 /** Timeline clock text: keep the sheet time, drop the approximate `~` prefix. */
 const timelineTime = (arrive?: string, duration?: string) => railLabel(arrive, duration).replace(/^~/, "");
 
-/** One timeline row: time, rail + dot, then one or more grouped cards. */
+/** One timeline slot: rail + dot, time, then one or more grouped cards.
+ *  Mobile stacks time above the cards; desktop keeps time | rail | cards. */
 const Slot = ({ time, phase, rail, children }: { time: string; phase?: SlotPhase; rail: Rail; children: ReactNode }) => (
   <li className={`schedule-slot${phase === "current" ? " schedule-slot-current" : ""}${railClass(rail)}`} aria-current={phase === "current" ? "true" : undefined}>
     <div className={`schedule-time ${phase === "current" ? "text-primary" : "text-muted"}`}>{time}</div>
