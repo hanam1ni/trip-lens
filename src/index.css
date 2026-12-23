@@ -99,9 +99,52 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   --schedule-rail: 1.25rem;
   --schedule-dot: 0.75rem;
   --schedule-dot-y: 1.375rem;
+  --schedule-past-ms: 320ms;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.schedule-timeline > .schedule-slot + .schedule-slot {
+  margin-top: var(--schedule-gap);
+}
+.schedule-past + .schedule-slot {
+  margin-top: 0;
+  transition: margin-top var(--schedule-past-ms) ease;
+}
+.schedule-past[data-open="true"] + .schedule-slot {
+  margin-top: var(--schedule-gap);
+}
+.schedule-past {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--schedule-past-ms) ease;
+}
+.schedule-past[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.schedule-past-clip {
+  overflow: hidden;
+  min-height: 0;
+  padding-inline: 0.5rem;
+  margin-inline: -0.5rem;
+}
+.schedule-past-settled .schedule-past-clip {
+  overflow: visible;
+}
+.schedule-past-stack {
   display: flex;
   flex-direction: column;
   gap: var(--schedule-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  opacity: 0;
+  transform: translateY(-0.4rem);
+  transition: opacity calc(var(--schedule-past-ms) * 0.85) ease, transform var(--schedule-past-ms) ease;
+}
+.schedule-past[data-open="true"] .schedule-past-stack {
+  opacity: 1;
+  transform: none;
 }
 .schedule-slot {
   display: grid;
@@ -124,8 +167,8 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   display: flex;
   justify-content: center;
 }
-.schedule-slot:not(:first-child) .schedule-rail::before,
-.schedule-slot:not(:last-child) .schedule-rail::after {
+.schedule-slot:not(.schedule-slot-head) .schedule-rail::before,
+.schedule-slot:not(.schedule-slot-tail) .schedule-rail::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -133,11 +176,11 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   transform: translateX(-50%);
   background: color-mix(in srgb, var(--color-primary) 28%, var(--color-line));
 }
-.schedule-slot:not(:first-child) .schedule-rail::before {
+.schedule-slot:not(.schedule-slot-head) .schedule-rail::before {
   top: calc(-1 * var(--schedule-gap));
   height: calc(var(--schedule-dot-y) + var(--schedule-gap));
 }
-.schedule-slot:not(:last-child) .schedule-rail::after {
+.schedule-slot:not(.schedule-slot-tail) .schedule-rail::after {
   top: var(--schedule-dot-y);
   bottom: calc(-1 * var(--schedule-gap));
 }
@@ -147,35 +190,24 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   margin-top: calc(var(--schedule-dot-y) - var(--schedule-dot) / 2);
   width: var(--schedule-dot);
   height: var(--schedule-dot);
+  border: none;
   border-radius: 9999px;
   box-shadow: 0 0 0 3px var(--color-paper);
 }
-.schedule-dot-past { background: var(--color-muted); }
+.schedule-dot-past {
+  background: color-mix(in srgb, var(--color-muted) 68%, var(--color-line));
+}
 .schedule-dot-upcoming {
-  background: var(--color-surface);
-  box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 5px var(--color-primary);
+  background: var(--color-primary);
 }
 .schedule-dot-current {
   background: var(--color-primary);
   box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 6px rgb(19 92 245 / 0.28);
 }
-.schedule-dot-now { background: var(--color-primary); }
 .schedule-slot-current .schedule-dot {
   width: 0.875rem;
   height: 0.875rem;
   margin-top: calc(var(--schedule-dot-y) - 0.4375rem);
-}
-.schedule-dot-now {
-  width: 0.625rem;
-  height: 0.625rem;
-  margin-top: calc(var(--schedule-dot-y) - 0.3125rem);
-}
-.schedule-now {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: calc(var(--schedule-dot-y) * 2);
 }
 
 @keyframes fade-up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
@@ -231,4 +263,12 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .schedule-past,
+  .schedule-past-stack,
+  .schedule-past + .schedule-slot {
+    transition: none;
+  }
+  .schedule-past-stack {
+    transform: none;
+  }
 }
