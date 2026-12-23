@@ -86,10 +86,91 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
 .leaflet-control-attribution { color: var(--color-muted); background: rgb(255 255 255 / 0.92); }
 .leaflet-control-attribution a { color: var(--color-primary); }
 
+/* Vertical schedule: time | rail+dot | card. Line starts at the first dot and ends at the last. */
+.schedule-timeline {
+  --schedule-gap: 0.75rem;
+  --schedule-time: 3.5rem;
+  --schedule-rail: 1.25rem;
+  --schedule-dot: 0.75rem;
+  --schedule-dot-y: 1.375rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--schedule-gap);
+}
+.schedule-slot {
+  display: grid;
+  grid-template-columns: var(--schedule-time) var(--schedule-rail) minmax(0, 1fr);
+  column-gap: 0.5rem;
+  align-items: start;
+}
+.schedule-time {
+  padding-top: calc(var(--schedule-dot-y) - 0.5em);
+  text-align: right;
+  font-size: 0.75rem;
+  line-height: 1.15;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.schedule-rail {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+}
+.schedule-slot:not(:first-child) .schedule-rail::before,
+.schedule-slot:not(:last-child) .schedule-rail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--color-line);
+}
+.schedule-slot:not(:first-child) .schedule-rail::before {
+  top: calc(-1 * var(--schedule-gap));
+  height: calc(var(--schedule-dot-y) + var(--schedule-gap));
+}
+.schedule-slot:not(:last-child) .schedule-rail::after {
+  top: var(--schedule-dot-y);
+  bottom: calc(-1 * var(--schedule-gap));
+}
+.schedule-dot {
+  position: relative;
+  z-index: 1;
+  margin-top: calc(var(--schedule-dot-y) - var(--schedule-dot) / 2);
+  width: var(--schedule-dot);
+  height: var(--schedule-dot);
+  border-radius: 9999px;
+  box-shadow: 0 0 0 3px var(--color-paper);
+}
+.schedule-slot-current .schedule-dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-top: calc(var(--schedule-dot-y) - 0.4375rem);
+}
+.schedule-dot-now {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-top: calc(var(--schedule-dot-y) - 0.3125rem);
+}
+.schedule-now {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: calc(var(--schedule-dot-y) * 2);
+}
+
 @keyframes fade-up { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @keyframes tick-in { from { opacity:0; transform:translateY(60%); } to { opacity:1; transform:none; } }
 @keyframes pin-in { from { transform:scale(.6); } to { transform:none; } }
 @keyframes pin-pulse { 50% { transform:scale(1.35); } }
+@keyframes schedule-dot-pulse {
+  0% { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 3px rgb(19 92 245 / 0.45); transform: scale(1); }
+  70% { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 10px rgb(19 92 245 / 0); transform: scale(1.08); }
+  100% { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 3px rgb(19 92 245 / 0); transform: scale(1); }
+}
 @keyframes shimmer { to { transform:translateX(100%); } }
 @keyframes slide-out-l { to { opacity:0; transform:translateX(-25%); } }
 @keyframes slide-in-r { from { opacity:0; transform:translateX(25%); } }
@@ -121,6 +202,8 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   .pin-active.pin-pulse { animation: pin-in 200ms ease-out both, pin-pulse 250ms ease-in-out 400ms 1; }
 
   .leaf-sway { animation: leaf-sway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  .schedule-dot-pulse { animation: schedule-dot-pulse 1.6s ease-out infinite; }
 
   .skeleton::after { content:""; position:absolute; inset:0; transform:translateX(-100%);
     background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation: shimmer 1.2s linear infinite; }
