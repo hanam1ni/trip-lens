@@ -26,47 +26,54 @@ const railClass = (rail: Rail) =>
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** One timeline row: time, rail + dot, then the card. */
+/** Timeline clock text: keep the sheet time, drop the approximate `~` prefix. */
+const timelineTime = (arrive?: string, duration?: string) => railLabel(arrive, duration).replace(/^~/, "");
+
+/** One timeline row: time, rail + dot, then one or more grouped cards. */
 const Slot = ({ time, phase, rail, children }: { time: string; phase?: SlotPhase; rail: Rail; children: ReactNode }) => (
   <li className={`schedule-slot${phase === "current" ? " schedule-slot-current" : ""}${railClass(rail)}`} aria-current={phase === "current" ? "true" : undefined}>
     <div className={`schedule-time ${phase === "current" ? "text-primary" : "text-muted"}`}>{time}</div>
     <div className="schedule-rail" aria-hidden>
       <span className={`schedule-dot ${phase ? DOT[phase] : "schedule-dot-past"}`} />
     </div>
-    <div className={`${card} min-w-0 ${phase === "current" ? "ring-2 ring-primary" : ""} ${phase === "past" ? "opacity-70" : ""}`}>{children}</div>
+    <div className="schedule-cards">{children}</div>
   </li>
 );
 
-function CheckoutRow({ stay, phase, rail }: { stay: Stay; phase?: SlotPhase; rail: Rail }) {
+const TimelineCard = ({ phase, children }: { phase?: SlotPhase; children: ReactNode }) => (
+  <div className={`${card} min-w-0 ${phase === "current" ? "ring-2 ring-primary" : ""} ${phase === "past" ? "opacity-70" : ""}`}>{children}</div>
+);
+
+function CheckoutCard({ stay, phase }: { stay: Stay; phase?: SlotPhase }) {
   return (
-    <Slot time="Morning" phase={phase} rail={rail}>
+    <TimelineCard phase={phase}>
       <Row tile={<IconTile icon={DoorOpen} tone="neutral" />} title={`Check out · ${stay.name}`} meta={stay.check_out_window ?? undefined} />
-    </Slot>
+    </TimelineCard>
   );
 }
 
-function FlightRow({ f, phase, rail }: { f: Flight; phase?: SlotPhase; rail: Rail }) {
+function FlightCard({ f, phase }: { f: Flight; phase?: SlotPhase }) {
   const [, dep] = f.departure.local_datetime.split("T");
   const [ad, arr] = f.arrival.local_datetime.split("T");
   const nextDay = ad !== f.departure.local_datetime.slice(0, 10);
   return (
-    <Slot time={dep} phase={phase} rail={rail}>
+    <TimelineCard phase={phase}>
       <Row tile={<IconTile icon={Plane} tone="primary" />}
         title={<>{f.origin.city} <span className="text-muted">→</span> {f.destination.city}</>}
         meta={`${f.flight_number} · ${f.origin.iata} ${dep} ${tzLabel(f.departure.timezone, f.departure.local_datetime.slice(0, 10))} → ${f.destination.iata} ${arr}${nextDay ? " +1" : ""} ${tzLabel(f.arrival.timezone, ad)}`}>
         {f.note && <div className="text-muted">{f.note}</div>}
       </Row>
-    </Slot>
+    </TimelineCard>
   );
 }
 
-function ItemRow({ it, phase, rail }: { it: Item; phase?: SlotPhase; rail: Rail }) {
+function ItemCard({ it, phase }: { it: Item; phase?: SlotPhase }) {
   const Icon = it.kind === "place" ? CATEGORY_ICON[it.category ?? "other"] : KIND_ICON[it.kind];
   const tone = it.kind === "place" ? CATEGORY_TONE(it.category ?? "other") : it.kind === "train" ? "primary" : "neutral";
   const duration = present(it.duration), leave = present(it.leave);
   const meta = [duration, leave && `leave ${lowerFirst(leave)}`].filter(Boolean).join(" · ");
   return (
-    <Slot time={railLabel(it.arrive, it.duration)} phase={phase} rail={rail}>
+    <TimelineCard phase={phase}>
       <Thumb id={it.id} alt={it.title} />
       <Row tile={<IconTile icon={Icon} tone={tone} />} title={it.title} meta={meta || undefined}>
         {it.note && <NoteText text={it.note} />}
@@ -77,7 +84,7 @@ function ItemRow({ it, phase, rail }: { it: Item; phase?: SlotPhase; rail: Rail 
         )}
         {it.kind === "place" && <CardActions name={it.title} loc={it.location} />}
       </Row>
-    </Slot>
+    </TimelineCard>
   );
 }
 
@@ -86,12 +93,39 @@ type Entry =
   | { key: string; kind: "flight"; flight: Flight; startMin: number | null; endMin: number | null }
   | { key: string; kind: "item"; item: Item; startMin: number | null; endMin: number | null };
 
+type Part = { entry: Entry; phase: SlotPhase };
+type Group = { key: string; time: string; phase: SlotPhase; parts: Part[] };
+
 const railFor = (index: number, count: number): Rail => {
   if (count <= 1) return "only";
   if (index === 0) return "start";
   if (index === count - 1) return "end";
   return "middle";
 };
+
+const entryTime = (entry: Entry) => {
+  if (entry.kind === "checkout") return "Morning";
+  if (entry.kind === "flight") {
+    const dep = entry.flight.departure.local_datetime.split("T")[1];
+    return clockOf(dep) ?? dep;
+  }
+  return timelineTime(entry.item.arrive, entry.item.duration);
+};
+
+/** Untimed rows have no clock or sheet time label of their own. */
+const hasOwnTime = (entry: Entry) => entry.kind !== "item" || entryTime(entry) !== "";
+
+const renderCard = ({ entry, phase }: Part) => {
+  if (entry.kind === "checkout") return <CheckoutCard key={entry.key} stay={entry.stay} phase={phase} />;
+  if (entry.kind === "flight") return <FlightCard key={entry.key} f={entry.flight} phase={phase} />;
+  return <ItemCard key={entry.key} it={entry.item} phase={phase} />;
+};
+
+const GroupSlot = ({ group, rail }: { group: Group; rail: Rail }) => (
+  <Slot time={group.time} phase={group.phase} rail={rail}>
+    {group.parts.map(renderCard)}
+  </Slot>
+);
 
 /** The day as one ordered list: check-out, flights, then the sheet's rows. Hotel is rendered above by StayCard. */
 export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string }) {
@@ -126,7 +160,8 @@ export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string
   }, [day, outs, flights]);
 
   const today = deviceToday(now);
-  const live = day.date === today || day.date < today;
+  const isToday = day.date === today;
+  const live = isToday || day.date < today;
   const dayStart = deviceInstant(day.date, "00:00");
   const dayEnd = deviceInstant(day.date, "00:00") + 24 * 60 * 60 * 1000;
   const resolved = resolveSlots(
@@ -138,7 +173,30 @@ export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string
     dayEnd,
   );
   const phases = entries.map((_, i) => (live ? phaseOf(resolved[i].start, resolved[i].end, now.getTime()) : "upcoming"));
-  const pastCount = phases.filter((p) => p === "past").length;
+
+  const groups = useMemo<Group[]>(() => {
+    const list: Group[] = [];
+    entries.forEach((entry, i) => {
+      const part = { entry, phase: phases[i] };
+      if (!list.length || hasOwnTime(entry)) {
+        list.push({ key: entry.key, time: entryTime(entry), phase: part.phase, parts: [part] });
+        return;
+      }
+      list[list.length - 1].parts.push(part);
+    });
+    return list.map((group) => {
+      const indexes = group.parts.map((part) => entries.findIndex((entry) => entry.key === part.entry.key));
+      const start = Math.min(...indexes.map((i) => resolved[i].start));
+      const end = Math.max(...indexes.map((i) => resolved[i].end));
+      const phase = live ? phaseOf(start, end, now.getTime()) : "upcoming";
+      return { ...group, phase };
+    });
+  }, [entries, phases, resolved, live, now]);
+
+  // Collapse earlier stops only on the current live day. Past days stay fully expanded.
+  const pastGroups = isToday ? groups.filter((group) => group.phase === "past") : [];
+  const openGroups = isToday ? groups.filter((group) => group.phase !== "past") : groups;
+  const pastCount = pastGroups.reduce((n, group) => n + group.parts.length, 0);
 
   useEffect(() => {
     if (pastRef.current) pastRef.current.inert = !showPast;
@@ -169,15 +227,7 @@ export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string
 
   if (!entries.length) return null;
 
-  const render = (entry: Entry, phase: SlotPhase, rail: Rail) => {
-    if (entry.kind === "checkout") return <CheckoutRow key={entry.key} stay={entry.stay} phase={phase} rail={rail} />;
-    if (entry.kind === "flight") return <FlightRow key={entry.key} f={entry.flight} phase={phase} rail={rail} />;
-    return <ItemRow key={entry.key} it={entry.item} phase={phase} rail={rail} />;
-  };
-
-  const pastItems = entries.flatMap((entry, i) => (phases[i] === "past" ? [{ entry, phase: phases[i] }] : []));
-  const openItems = entries.flatMap((entry, i) => (phases[i] !== "past" ? [{ entry, phase: phases[i] }] : []));
-  const visibleCount = (railPast ? pastItems.length : 0) + openItems.length;
+  const visibleCount = (railPast ? pastGroups.length : 0) + openGroups.length;
 
   return (
     <Section title={title}>
@@ -193,7 +243,7 @@ export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string
         </button>
       )}
       <ol className="schedule-timeline">
-        {pastCount > 0 && (
+        {pastGroups.length > 0 && (
           <li
             ref={pastRef}
             id={pastId}
@@ -203,18 +253,17 @@ export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string
           >
             <div className="schedule-past-clip">
               <ol className="schedule-past-stack">
-                {pastItems.map(({ entry, phase }, i) => {
-                  const railIndex = i;
-                  const rail = railPast ? railFor(railIndex, visibleCount) : railFor(i, pastItems.length);
-                  return render(entry, phase, rail);
+                {pastGroups.map((group, i) => {
+                  const rail = railPast ? railFor(i, visibleCount) : railFor(i, pastGroups.length);
+                  return <GroupSlot key={group.key} group={group} rail={rail} />;
                 })}
               </ol>
             </div>
           </li>
         )}
-        {openItems.map(({ entry, phase }, i) => {
-          const railIndex = (railPast ? pastItems.length : 0) + i;
-          return render(entry, phase, railFor(railIndex, visibleCount || openItems.length));
+        {openGroups.map((group, i) => {
+          const railIndex = (railPast ? pastGroups.length : 0) + i;
+          return <GroupSlot key={group.key} group={group} rail={railFor(railIndex, visibleCount || openGroups.length)} />;
         })}
       </ol>
     </Section>

@@ -152,6 +152,12 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   column-gap: 0.5rem;
   align-items: start;
 }
+.schedule-cards {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.5rem;
+}
 .schedule-time {
   padding-top: calc(var(--schedule-dot-y) - 0.5em);
   text-align: right;
