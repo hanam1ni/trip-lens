@@ -4,6 +4,7 @@ import { ArrowLeft, Bed, ChevronLeft, ChevronRight, ListChecks, MapPin, Star } f
 import { coord } from "../data";
 import { useTrip } from "../lib/tripContext";
 import { Weather } from "../components/Weather";
+import { SunTimes } from "../components/SunTimes";
 import { DayMap, PIN_BG, type DayPoint } from "../components/DayMap";
 import { TopBar } from "../components/TopBar";
 import { Hero, Sheet } from "../components/Hero";
@@ -54,7 +55,7 @@ export function DayPage() {
         </div>
       </TopBar>
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-1 pb-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-1 pb-[calc(var(--tabbar-h)+2rem)]">
         <div>
           <Hero ids={placeIds(day)} alt={route} />
           <Sheet>
@@ -67,7 +68,7 @@ export function DayPage() {
               <span className="font-semibold text-muted"> · {day.weekday.slice(0, 3)} {fmtDate(day.date)}</span>
             </h1>
             <p className="flex items-center gap-2 font-semibold"><MapPin aria-hidden className="size-4 shrink-0 text-primary" />{route}</p>
-            <div className="rounded-2xl bg-paper p-3"><Weather day={day} full /></div>
+            <div className="space-y-2 rounded-2xl bg-paper p-3"><Weather day={day} full /><SunTimes day={day} /></div>
           </Sheet>
         </div>
 

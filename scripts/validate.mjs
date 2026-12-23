@@ -1,5 +1,7 @@
 import Ajv from "ajv/dist/2020.js";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { basename, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const schema = JSON.parse(readFileSync(new URL("../schema/trip.schema.json", import.meta.url), "utf8"));
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -11,7 +13,7 @@ const files = process.argv[2]
   ? [process.argv[2]]
   : readdirSync(dir, { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(new URL(`${e.name}/trip.json`, dir)))
-      .map((e) => new URL(`${e.name}/trip.json`, dir).pathname);
+      .map((e) => fileURLToPath(new URL(`${e.name}/trip.json`, dir)));
 if (!files.length) { console.error("No trip.json files found."); process.exit(1); }
 
 let failed = false;
@@ -39,10 +41,10 @@ for (const file of files) {
     for (const s of data.stays)
       for (const n of s.day_numbers) if (data.days[n - 1]?.stay_id !== s.id) errs.push(`${s.id}: day ${n} does not point back to this stay`);
     // Folder name must match trip.id: it is the registry key and the image folder.
-    const folder = file.split("/").slice(-2)[0];
+    const folder = basename(dirname(file));
     if (process.argv[2] === undefined && data.trip.id !== folder) errs.push(`trip.id "${data.trip.id}" != folder "${folder}"`);
   }
   if (errs.length) { failed = true; console.error(`INVALID ${file}:\n  ${errs.join("\n  ")}`); }
-  else console.log(`${file.split("/").slice(-2).join("/")} valid (schema ${data.schema_version}).`);
+  else console.log(`${basename(dirname(file))}/trip.json valid (schema ${data.schema_version}).`);
 }
 if (failed) process.exit(1);

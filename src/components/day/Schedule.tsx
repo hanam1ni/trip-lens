@@ -1,37 +1,47 @@
-import type { ReactNode } from "react";
-import { DoorOpen, Navigation, Plane } from "lucide-react";
+import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { ChevronDown, DoorOpen, Navigation, Plane } from "lucide-react";
 import type { Day, Flight, Item, Stay } from "../../types";
 import { useTrip } from "../../lib/tripContext";
-import { CATEGORY_ICON, CATEGORY_TONE, KIND_ICON } from "../../lib/style";
-import { lowerFirst, present, railLabel, tzLabel } from "../../lib/format";
+import { CATEGORY_ICON, CATEGORY_TONE, KIND_ICON, TAP } from "../../lib/style";
+import { clockOf, lowerFirst, present, railLabel, tzLabel } from "../../lib/format";
 import { checkoutsOn, dayFlights } from "../../lib/tripState";
+import { clockMinutes, deviceClock, deviceInstant, deviceToday, phaseOf, resolveSlots, type SlotPhase } from "../../lib/scheduleTime";
 import { Thumb } from "../Thumb";
 import { IconTile } from "../ui";
 import { NoteText } from "./NoteText";
 import { card, CardActions, Row, Section } from "./Section";
 
+function useDeviceNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 30_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return now;
+}
+
 /** One timeline row: time on the left, card on the right. */
-const Slot = ({ time, children }: { time: string; children: ReactNode }) => (
+const Slot = ({ time, phase, children }: { time: string; phase?: SlotPhase; children: ReactNode }) => (
   <li className="flex gap-3">
-    <div className="w-14 shrink-0 pt-4 text-right text-xs leading-tight font-bold text-muted tabular-nums">{time}</div>
-    <div className={`${card} min-w-0 flex-1`}>{children}</div>
+    <div className={`w-14 shrink-0 pt-4 text-right text-xs leading-tight font-bold tabular-nums ${phase === "current" ? "text-primary" : "text-muted"}`}>{time}</div>
+    <div className={`${card} min-w-0 flex-1 ${phase === "current" ? "ring-2 ring-primary" : ""} ${phase === "past" ? "opacity-70" : ""}`}>{children}</div>
   </li>
 );
 
-function CheckoutRow({ stay }: { stay: Stay }) {
+function CheckoutRow({ stay, phase }: { stay: Stay; phase?: SlotPhase }) {
   return (
-    <Slot time="Morning">
+    <Slot time="Morning" phase={phase}>
       <Row tile={<IconTile icon={DoorOpen} tone="neutral" />} title={`Check out · ${stay.name}`} meta={stay.check_out_window ?? undefined} />
     </Slot>
   );
 }
 
-function FlightRow({ f }: { f: Flight }) {
+function FlightRow({ f, phase }: { f: Flight; phase?: SlotPhase }) {
   const [, dep] = f.departure.local_datetime.split("T");
   const [ad, arr] = f.arrival.local_datetime.split("T");
   const nextDay = ad !== f.departure.local_datetime.slice(0, 10);
   return (
-    <Slot time={dep}>
+    <Slot time={dep} phase={phase}>
       <Row tile={<IconTile icon={Plane} tone="primary" />}
         title={<>{f.origin.city} <span className="text-muted">→</span> {f.destination.city}</>}
         meta={`${f.flight_number} · ${f.origin.iata} ${dep} ${tzLabel(f.departure.timezone, f.departure.local_datetime.slice(0, 10))} → ${f.destination.iata} ${arr}${nextDay ? " +1" : ""} ${tzLabel(f.arrival.timezone, ad)}`}>
@@ -41,13 +51,13 @@ function FlightRow({ f }: { f: Flight }) {
   );
 }
 
-function ItemRow({ it }: { it: Item }) {
+function ItemRow({ it, phase }: { it: Item; phase?: SlotPhase }) {
   const Icon = it.kind === "place" ? CATEGORY_ICON[it.category ?? "other"] : KIND_ICON[it.kind];
   const tone = it.kind === "place" ? CATEGORY_TONE(it.category ?? "other") : it.kind === "train" ? "primary" : "neutral";
   const duration = present(it.duration), leave = present(it.leave);
   const meta = [duration, leave && `leave ${lowerFirst(leave)}`].filter(Boolean).join(" · ");
   return (
-    <Slot time={railLabel(it.arrive, it.duration)}>
+    <Slot time={railLabel(it.arrive, it.duration)} phase={phase}>
       <Thumb id={it.id} alt={it.title} />
       <Row tile={<IconTile icon={Icon} tone={tone} />} title={it.title} meta={meta || undefined}>
         {it.note && <NoteText text={it.note} />}
@@ -62,17 +72,99 @@ function ItemRow({ it }: { it: Item }) {
   );
 }
 
+function NowMark({ clock }: { clock: string }) {
+  return (
+    <li className="flex items-center gap-3" aria-current="time">
+      <div className="w-14 shrink-0 text-right text-xs font-bold text-primary tabular-nums">{clock}</div>
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <span className="size-2.5 shrink-0 rounded-full bg-primary" />
+        <span className="h-0.5 flex-1 rounded-full bg-primary" />
+        <span className="text-xs font-bold text-primary">Now</span>
+      </div>
+    </li>
+  );
+}
+
+type Entry =
+  | { key: string; kind: "checkout"; stay: Stay; startMin: number | null; endMin: number | null }
+  | { key: string; kind: "flight"; flight: Flight; startMin: number | null; endMin: number | null }
+  | { key: string; kind: "item"; item: Item; startMin: number | null; endMin: number | null };
+
 /** The day as one ordered list: check-out, flights, then the sheet's rows. Hotel is rendered above by StayCard. */
 export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string }) {
   const { trip } = useTrip();
+  const now = useDeviceNow();
+  const [showPast, setShowPast] = useState(false);
   const outs = checkoutsOn(trip, day), flights = dayFlights(trip, day);
-  if (!outs.length && !flights.length && !day.items.length) return null;
+
+  const entries = useMemo<Entry[]>(() => {
+    const list: Entry[] = [];
+    for (const s of outs) {
+      const endMin = clockMinutes(s.check_out_window) ?? 12 * 60;
+      list.push({ key: `out-${s.id}`, kind: "checkout", stay: s, startMin: 0, endMin });
+    }
+    for (const f of flights) {
+      const dep = clockOf(f.departure.local_datetime.split("T")[1]) ?? f.departure.local_datetime.split("T")[1];
+      const arrDay = f.arrival.local_datetime.slice(0, 10);
+      const depDay = f.departure.local_datetime.slice(0, 10);
+      const startMin = clockMinutes(dep);
+      let endMin = clockMinutes(f.arrival.local_datetime.split("T")[1]);
+      if (endMin != null && arrDay !== depDay) endMin += 24 * 60;
+      list.push({ key: f.id, kind: "flight", flight: f, startMin, endMin });
+    }
+    for (const it of day.items) {
+      list.push({ key: it.id, kind: "item", item: it, startMin: clockMinutes(it.arrive), endMin: clockMinutes(it.leave) });
+    }
+    return list;
+  }, [day, outs, flights]);
+
+  if (!entries.length) return null;
+
+  const today = deviceToday(now);
+  const live = day.date === today || day.date < today;
+  const dayStart = deviceInstant(day.date, "00:00");
+  const dayEnd = deviceInstant(day.date, "00:00") + 24 * 60 * 60 * 1000;
+  const resolved = resolveSlots(
+    entries.map((e) => ({
+      start: e.startMin == null ? null : dayStart + e.startMin * 60_000,
+      end: e.endMin == null ? null : dayStart + e.endMin * 60_000,
+    })),
+    dayStart,
+    dayEnd,
+  );
+  const phases = entries.map((_, i) => (live ? phaseOf(resolved[i].start, resolved[i].end, now.getTime()) : "upcoming"));
+  const pastCount = phases.filter((p) => p === "past").length;
+  const firstOpen = phases.findIndex((p) => p !== "past");
+  const showNow = day.date === today;
+
+  const render = (entry: Entry, phase: SlotPhase) => {
+    if (entry.kind === "checkout") return <CheckoutRow key={entry.key} stay={entry.stay} phase={phase} />;
+    if (entry.kind === "flight") return <FlightRow key={entry.key} f={entry.flight} phase={phase} />;
+    return <ItemRow key={entry.key} it={entry.item} phase={phase} />;
+  };
+
   return (
     <Section title={title}>
+      {pastCount > 0 && (
+        <button type="button" aria-expanded={showPast} onClick={() => setShowPast((v) => !v)}
+          className={`flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full bg-primary-soft px-4 text-sm font-semibold text-primary ${TAP}`}>
+          <ChevronDown aria-hidden className={`size-4 transition-transform ${showPast ? "rotate-180" : ""}`} />
+          {showPast ? "Hide earlier" : `Show ${pastCount} earlier`}
+        </button>
+      )}
       <ol className="space-y-3">
-        {outs.map((s) => <CheckoutRow key={`out-${s.id}`} stay={s} />)}
-        {flights.map((f) => <FlightRow key={f.id} f={f} />)}
-        {day.items.map((it) => <ItemRow key={it.id} it={it} />)}
+        {entries.map((entry, i) => {
+          const phase = phases[i];
+          if (phase === "past" && !showPast) return null;
+          const mark = showNow && (firstOpen === -1 ? i === entries.length - 1 : i === firstOpen);
+          return (
+            <Fragment key={entry.key}>
+              {mark && firstOpen !== -1 && <NowMark clock={deviceClock(now)} />}
+              {render(entry, phase)}
+              {mark && firstOpen === -1 && <NowMark clock={deviceClock(now)} />}
+            </Fragment>
+          );
+        })}
       </ol>
     </Section>
   );

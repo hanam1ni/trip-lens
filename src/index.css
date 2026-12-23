@@ -1,34 +1,31 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* Nordic winter · 60-30-10
-   60% Dominant: snow-white / cool alabaster backgrounds
-   30% Secondary: cool slate / icy blue-gray surfaces, borders, type
-   10% Accent: cobalt, reserved for active states, links, map actions, key markers, focus */
+/* Vibrant blue
+   Paper and surfaces stay light so the blue reads clearly.
+   Primary is a saturated blue for actions, tabs, pins, and links.
+   Cyan is the secondary hue for stays, weather, and map hotels. */
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  /* 60% Dominant */
-  --color-paper: #f4f6f8;
+  --color-paper: #eef5ff;
   --color-surface: #ffffff;
 
-  /* 30% Secondary */
-  --color-ink: #1b2430;
-  --color-muted: #4e5d6c;
-  --color-line: #d3dce4;
-  --color-neutral-soft: #e6edf2;
-  --color-secondary: #3d5163;
-  --color-secondary-soft: #e4ebf1;
+  --color-ink: #0b1f3d;
+  --color-muted: #3d5878;
+  --color-line: #c5d8f5;
+  --color-neutral-soft: #dceafb;
+  --color-secondary: #0a7390;
+  --color-secondary-soft: #d3f4fb;
 
-  /* 10% Accent */
-  --color-primary: #0047ab;
-  --color-primary-soft: #e6eef8;
-  --color-accent: #0047ab;
-  --color-accent-soft: #e6eef8;
-  --color-accent-ink: #003a8c;
+  --color-primary: #135cf5;
+  --color-primary-soft: #e4f0ff;
+  --color-accent: #00a8e0;
+  --color-accent-soft: #d7f5fc;
+  --color-accent-ink: #006890;
 
-  --shadow-card: 0 1px 2px rgb(27 36 48 / 0.05), 0 8px 24px -8px rgb(27 36 48 / 0.12);
-  --shadow-float: 0 2px 6px rgb(27 36 48 / 0.08), 0 10px 28px -6px rgb(27 36 48 / 0.16);
+  --shadow-card: 0 1px 2px rgb(11 40 90 / 0.06), 0 8px 24px -8px rgb(19 92 245 / 0.16);
+  --shadow-float: 0 2px 6px rgb(11 40 90 / 0.08), 0 10px 28px -6px rgb(19 92 245 / 0.22);
 }
 
 :root { --tabbar-h: calc(64px + env(safe-area-inset-bottom)); }
@@ -36,17 +33,18 @@ html { -webkit-tap-highlight-color: transparent; }
 body { @apply bg-paper font-sans text-ink antialiased; }
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .pin { display:flex; align-items:center; justify-content:center; border-radius:9999px; border:2px solid #fff;
-  color:#fff; font-weight:700; font-size:11px; box-shadow:0 2px 6px rgb(27 36 48 / .35); white-space:nowrap; }
+  color:#fff; font-weight:700; font-size:11px; box-shadow:0 2px 8px rgb(19 92 245 / .4); white-space:nowrap; }
 .pin svg { width:15px; height:15px; }
 .pin-active { outline:3px solid var(--color-primary); }
-.map-screen { height: calc(100vh - var(--tabbar-h)); height: calc(100dvh - var(--tabbar-h)); }
+.map-screen { height: 100vh; height: 100dvh; }
+.leaflet-bottom { bottom: var(--tabbar-h); }
 .skeleton { position:relative; overflow:hidden; background: var(--color-neutral-soft); }
 
-/* Hero fallback: deep slate night with a restrained cobalt ice glow. */
+/* Hero fallback: vivid blue with a cyan highlight. */
 .hero-art {
   background:
-    radial-gradient(120% 90% at 100% 0%, rgb(0 71 171 / .38), transparent 55%),
-    linear-gradient(150deg, #3d5163 10%, #243444 60%, #15202b);
+    radial-gradient(120% 90% at 100% 0%, rgb(0 168 224 / .4), transparent 55%),
+    linear-gradient(150deg, #135cf5 0%, #0d45d4 50%, #082878 100%);
 }
 
 /* Leaflet: brand font, soft rounded popups and controls. */

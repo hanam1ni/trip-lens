@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Bed, CalendarDays, ChevronRight, Moon, Plane, Star } from "lucide-react";
 import { useTrip } from "../lib/tripContext";
 import { Weather } from "../components/Weather";
+import { SunTimes } from "../components/SunTimes";
 import { FlightCard } from "../components/FlightCard";
 import { TopBar, TopTitle } from "../components/TopBar";
 import { DayThumb } from "../components/Thumb";
@@ -28,7 +29,7 @@ export function Trip() {
   return (
     <>
       <TopBar><TopTitle>Trip</TopTitle></TopBar>
-      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-1 pb-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-1 pb-[calc(var(--tabbar-h)+2rem)]">
         <header className="space-y-2 px-1">
           <h2 className="text-xl leading-tight font-extrabold tracking-tight">{t.title}</h2>
           <div className="flex flex-wrap gap-1.5">
@@ -71,6 +72,7 @@ export function Trip() {
                             {isToday && <Pill icon={Star} tone="solid-accent">Today</Pill>}
                           </div>
                           <div className="text-xs font-medium text-muted">{d.weekday.slice(0, 3)} · {fmtDate(d.date)}</div>
+                          <div className="mt-0.5"><SunTimes day={d} compact /></div>
                         </div>
                         <Weather day={d} />
                       </div>

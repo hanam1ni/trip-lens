@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
-    <!-- Nordic winter: slate at the core, cobalt at the tips -->
     <linearGradient id="frost" x1="0.2" y1="1" x2="0.8" y2="0">
-      <stop offset="0" stop-color="#3D5163"/>
-      <stop offset="0.55" stop-color="#1B4F8A"/>
-      <stop offset="1" stop-color="#0047AB"/>
+      <stop offset="0" stop-color="#00A8E0"/>
+      <stop offset="0.55" stop-color="#135CF5"/>
+      <stop offset="1" stop-color="#0A2F9A"/>
     </linearGradient>
   </defs>
   <g fill="url(#frost)">

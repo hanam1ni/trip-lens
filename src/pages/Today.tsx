@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, ChevronRight, Map as MapIcon, PartyPopper, Ro
 import { useTrip } from "../lib/tripContext";
 import type { Day } from "../types";
 import { Weather } from "../components/Weather";
+import { SunTimes } from "../components/SunTimes";
 import { FlightCard } from "../components/FlightCard";
 import { TopBar, TopTitle } from "../components/TopBar";
 import { Hero, Sheet } from "../components/Hero";
@@ -49,7 +50,7 @@ export function Today() {
   return (
     <>
       <TopBar><TopTitle>Today</TopTitle><span className="text-sm font-medium text-muted">{longDate(st.today)}</span></TopBar>
-      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-1 pb-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-4 pt-1 pb-[calc(var(--tabbar-h)+2rem)]">
         {st.phase === "pre" && day && (
           <>
             <Up i={0}>
@@ -97,7 +98,7 @@ export function Today() {
                   <Pill icon={CalendarDays} tone="primary">Today · Day {day.day_number} of {t.day_count}</Pill>
                   <p className="text-2xl leading-tight font-extrabold tracking-tight">{longDate(day.date)}</p>
                   <RouteLine route={routeLabel(trip, day)} />
-                  <div className="rounded-2xl bg-paper p-3"><Weather day={day} full /></div>
+                  <div className="space-y-2 rounded-2xl bg-paper p-3"><Weather day={day} full /><SunTimes day={day} /></div>
                 </Sheet>
               </div>
             </Up>

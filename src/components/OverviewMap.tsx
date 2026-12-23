@@ -9,6 +9,7 @@ import { Bed } from "lucide-react";
 import { fmtDate } from "../lib/format";
 import { MAP_ROUTE } from "../lib/style";
 import { Weather } from "./Weather";
+import { SunTimes } from "./SunTimes";
 
 export interface PinGroup { key: string; days: Day[]; at: Coord; label: string }
 
@@ -78,6 +79,7 @@ export function OverviewMap({ groups, activeKey, today, className }: { groups: P
                   <div className="font-medium">{d.city}</div>
                   {stayById(d.stay_id) && <div className="flex items-center gap-1.5 text-xs text-muted"><Bed aria-hidden className="size-3.5 shrink-0" />{stayById(d.stay_id)!.name}</div>}
                   <div><Weather day={d} /></div>
+                  <SunTimes day={d} compact />
                   <Link to={`/trip/day/${d.day_number}`} viewTransition className="inline-flex min-h-11 items-center"><span className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold !text-white">View day →</span></Link>
                 </div>
               ))}
