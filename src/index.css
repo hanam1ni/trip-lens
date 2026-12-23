@@ -125,7 +125,7 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
   left: 50%;
   width: 2px;
   transform: translateX(-50%);
-  background: var(--color-line);
+  background: color-mix(in srgb, var(--color-primary) 28%, var(--color-line));
 }
 .schedule-slot:not(:first-child) .schedule-rail::before {
   top: calc(-1 * var(--schedule-gap));

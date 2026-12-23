@@ -13,9 +13,9 @@ import { NoteText } from "./NoteText";
 import { card, CardActions, Row, Section } from "./Section";
 
 const DOT: Record<SlotPhase, string> = {
-  past: "bg-line",
+  past: "bg-muted",
   current: "bg-primary schedule-dot-pulse",
-  upcoming: "bg-surface ring-2 ring-primary",
+  upcoming: "bg-primary-soft ring-2 ring-primary",
 };
 
 /** One timeline row: time, rail + dot, then the card. */
