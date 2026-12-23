@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="frost" x1="0.2" y1="1" x2="0.8" y2="0">
-      <stop offset="0" stop-color="#00A8E0"/>
-      <stop offset="0.55" stop-color="#135CF5"/>
-      <stop offset="1" stop-color="#0A2F9A"/>
-    </linearGradient>
-  </defs>
-  <g fill="url(#frost)">
-    <path d="M47 2h6v96h-6ZM2 47h96v6H2ZM15 15l4-4 70 70-4 4ZM85 15l-4-4-70 70 4 4Z"/>
-    <circle cx="50" cy="50" r="9"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#ff553b"/>
+  <polygon fill="#ffffff" points="309.2,234.0 451.2,296.5 387.1,757.7 229.3,704.6"/>
+  <polygon fill="#ffffff" points="470.4,297.8 645.2,264.5 580.8,724.0 407.6,758.4"/>
+  <polygon fill="#ffffff" points="664.1,266.6 794.4,336.4 732.1,790.7 600.0,723.1"/>
+  <polygon fill="#ff553b" points="609.1,419.5 484.3,477.3 553.1,542.5"/>
+  <polygon fill="#ff553b" points="484.3,477.3 553.1,542.5 409.0,616.0"/>
+  <polygon fill="#ffffff" points="490.5,483.5 546.0,537.5 427.0,597.0"/>
 </svg>
