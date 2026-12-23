@@ -177,9 +177,14 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
 @keyframes pin-in { from { transform:scale(.6); } to { transform:none; } }
 @keyframes pin-pulse { 50% { transform:scale(1.35); } }
 @keyframes schedule-dot-pulse {
-  0% { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 3px rgb(19 92 245 / 0.45); transform: scale(1); }
-  70% { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 10px rgb(19 92 245 / 0); transform: scale(1.08); }
-  100% { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 3px rgb(19 92 245 / 0); transform: scale(1); }
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 6px rgb(19 92 245 / 0.4);
+  }
+  50% {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 14px rgb(19 92 245 / 0);
+  }
 }
 @keyframes shimmer { to { transform:translateX(100%); } }
 @keyframes slide-out-l { to { opacity:0; transform:translateX(-25%); } }
@@ -213,7 +218,7 @@ html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
 
   .leaf-sway { animation: leaf-sway 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
-  .schedule-dot-pulse { animation: schedule-dot-pulse 1.6s ease-out infinite; }
+  .schedule-dot-pulse { animation: schedule-dot-pulse 1.4s ease-in-out infinite; }
 
   .skeleton::after { content:""; position:absolute; inset:0; transform:translateX(-100%);
     background:linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent); animation: shimmer 1.2s linear infinite; }
