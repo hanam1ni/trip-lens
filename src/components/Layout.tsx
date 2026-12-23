@@ -1,6 +1,7 @@
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { CalendarDays, Luggage, Map as MapIcon } from "lucide-react";
 import { setNavDir } from "../lib/motion";
+import { DebugClock } from "./DebugClock";
 
 const TABS = [
   { to: "/today", icon: CalendarDays, label: "Today" },
@@ -17,20 +18,21 @@ export function Layout() {
   return (
     <div onClickCapture={() => setNavDir()}>
       <Outlet />
-      <nav aria-label="Tabs" className="tabbar fixed inset-x-0 bottom-0 z-[1100] rounded-t-3xl border-t border-white/60 bg-white/40 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgb(19_92_245/0.45)] backdrop-blur-xl backdrop-saturate-150">
-        <div className="relative mx-auto grid max-w-3xl grid-cols-3">
-          <span aria-hidden className="tab-pill pointer-events-none absolute top-2 left-0 flex w-1/3 justify-center" style={{ transform: `translateX(${idx * 100}%)` }}>
-            <span className="block h-8 w-16 rounded-full bg-primary-soft" />
+      <nav aria-label="Tabs" className="tabbar pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="tabbar-capsule pointer-events-auto relative mx-auto grid h-16 max-w-[22.5rem] grid-cols-3">
+          <span aria-hidden className="tab-pill pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/3)]" style={{ transform: `translateX(${idx * 100}%)` }}>
+            <span className="tab-pill-fill mx-0.5 block h-full rounded-full" />
           </span>
           {TABS.map((t, i) => (
             <NavLink key={t.to} to={t.to} viewTransition
-              className={`relative flex min-h-16 flex-col items-center justify-start gap-1 rounded-2xl pt-3 text-xs ${i === idx ? "font-bold text-primary" : "font-medium text-muted"}`}>
-              <t.icon aria-hidden className={`tab-icon size-6 ${i === idx ? "tab-icon-active" : ""}`} strokeWidth={i === idx ? 2.25 : 1.75} />
+              className={`relative z-10 flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] leading-none ${i === idx ? "font-bold text-primary" : "font-semibold text-muted"}`}>
+              <t.icon aria-hidden className={`tab-icon size-[22px] ${i === idx ? "tab-icon-active" : ""}`} strokeWidth={i === idx ? 2.35 : 1.85} />
               {t.label}
             </NavLink>
           ))}
         </div>
       </nav>
+      <DebugClock />
       <ScrollRestoration getKey={scrollKey} />
     </div>
   );

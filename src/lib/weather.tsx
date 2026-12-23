@@ -3,6 +3,7 @@ import { coord } from "../data";
 import { useTrip } from "./tripContext";
 import type { Day } from "../types";
 import { addDays, diffDays, todayIn } from "./format";
+import { useAppNow } from "./clockContext";
 
 export interface DayWeather { code: number; max: number; min: number; pop: number | null }
 interface Entry { fetchedAt: number; daily: Record<string, DayWeather> }
@@ -78,6 +79,7 @@ export const useWeatherFor = () => useContext(Ctx);
 
 export function WeatherProvider({ children }: { children: ReactNode }) {
   const { trip } = useTrip();
+  const now = useAppNow();
   const tz = trip.trip.destination_timezone;
   const [store, setStore] = useState<Store>({});
   useEffect(() => {
@@ -93,7 +95,7 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
   const fn = useMemo(() => (d: Day): WeatherView => {
     const c = coord(d.location);
     if (!c) return { kind: "unavailable" };
-    const today = todayIn(tz);
+    const today = todayIn(tz, now);
     const delta = diffDays(today, d.date);
     if (delta > 15) return { kind: "wait", from: addDays(d.date, -15) };
     const r = store[key(c.lat, c.lng, tz)];
@@ -104,7 +106,7 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
       return delta >= 0 ? { kind: "unavailable" } : { kind: "none" };
     }
     return { kind: "ok", w, early: delta >= 8, recorded: delta < 0, staleAt: r.status === "stale" ? r.entry!.fetchedAt : undefined };
-  }, [store, tz]);
+  }, [store, tz, now]);
 
   return <Ctx.Provider value={fn}>{children}</Ctx.Provider>;
 }

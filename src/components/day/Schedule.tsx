@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, DoorOpen, Navigation, Plane } from "lucide-react";
 import type { Day, Flight, Item, Stay } from "../../types";
 import { useTrip } from "../../lib/tripContext";
@@ -6,19 +6,11 @@ import { CATEGORY_ICON, CATEGORY_TONE, KIND_ICON, TAP } from "../../lib/style";
 import { clockOf, lowerFirst, present, railLabel, tzLabel } from "../../lib/format";
 import { checkoutsOn, dayFlights } from "../../lib/tripState";
 import { clockMinutes, deviceClock, deviceInstant, deviceToday, phaseOf, resolveSlots, type SlotPhase } from "../../lib/scheduleTime";
+import { useAppNow } from "../../lib/clockContext";
 import { Thumb } from "../Thumb";
 import { IconTile } from "../ui";
 import { NoteText } from "./NoteText";
 import { card, CardActions, Row, Section } from "./Section";
-
-function useDeviceNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 30_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return now;
-}
 
 /** One timeline row: time on the left, card on the right. */
 const Slot = ({ time, phase, children }: { time: string; phase?: SlotPhase; children: ReactNode }) => (
@@ -93,7 +85,7 @@ type Entry =
 /** The day as one ordered list: check-out, flights, then the sheet's rows. Hotel is rendered above by StayCard. */
 export function Schedule({ day, title = "Schedule" }: { day: Day; title?: string }) {
   const { trip } = useTrip();
-  const now = useDeviceNow();
+  const now = useAppNow();
   const [showPast, setShowPast] = useState(false);
   const outs = checkoutsOn(trip, day), flights = dayFlights(trip, day);
 

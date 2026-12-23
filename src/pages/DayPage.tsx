@@ -15,7 +15,8 @@ import { StayCard } from "../components/day/StayCard";
 import { Schedule } from "../components/day/Schedule";
 import { FreeDay } from "../components/day/FreeDay";
 import { TAP } from "../lib/style";
-import { fmtDate } from "../lib/format";
+import { fmtDate, todayIn } from "../lib/format";
+import { useAppNow } from "../lib/clockContext";
 import { isFreeDay, routeLabel, tripState } from "../lib/tripState";
 import { setNavDir } from "../lib/motion";
 
@@ -28,12 +29,13 @@ const Legend = ({ k, icon: I, label }: { k: keyof typeof PIN_BG; icon: typeof Ma
 
 export function DayPage() {
   const { trip, stayById, dayByNumber } = useTrip();
+  const now = useAppNow();
   const n = Number(useParams().n);
   const day = dayByNumber(n);
   if (!day) return <Navigate to="/trip" replace />;
   const stay = stayById(day.stay_id);
   const prev = dayByNumber(n - 1), next = dayByNumber(n + 1);
-  const isToday = tripState(trip).current?.day_number === n;
+  const isToday = tripState(trip, todayIn(trip.trip.destination_timezone, now)).current?.day_number === n;
   const route = routeLabel(trip, day);
   const stops = day.items.filter((i) => i.kind === "place").length;
 

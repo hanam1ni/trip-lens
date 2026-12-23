@@ -1,6 +1,8 @@
+import { appNow } from "./clock";
+
 /** YYYY-MM-DD of "now" in the given IANA timezone. */
-export const todayIn = (tz: string): string =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+export const todayIn = (tz: string, at = appNow()): string =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 
 /** Whole days from a to b (YYYY-MM-DD), calendar-based. */
 export const diffDays = (a: string, b: string): number =>
@@ -19,7 +21,7 @@ export const fmtDuration = (min: number | null): string | null => {
 };
 
 /** "UTC+8" for an IANA zone on a given local date (DST-aware). */
-export const tzLabel = (tz: string, date = new Date().toISOString().slice(0, 10)): string =>
+export const tzLabel = (tz: string, date = appNow().toISOString().slice(0, 10)): string =>
   new Intl.DateTimeFormat("en-GB", { timeZone: tz, timeZoneName: "shortOffset" })
     .formatToParts(new Date(`${date}T12:00:00Z`)).find((p) => p.type === "timeZoneName")?.value.replace("GMT", "UTC") ?? tz;
 

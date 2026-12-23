@@ -14,7 +14,8 @@ import { StayCard } from "../components/day/StayCard";
 import { Schedule } from "../components/day/Schedule";
 import { FreeDay } from "../components/day/FreeDay";
 import { HeadsUp } from "../components/day/HeadsUp";
-import { fmtDate } from "../lib/format";
+import { fmtDate, todayIn } from "../lib/format";
+import { useAppNow } from "../lib/clockContext";
 import { isFreeDay, routeLabel, tripState } from "../lib/tripState";
 import { BTN_PRIMARY, BTN_SOFT, CARD, TAP } from "../lib/style";
 
@@ -42,7 +43,8 @@ function DaySections({ day, from, stay = true }: { day: Day; from: number; stay?
 
 export function Today() {
   const { trip } = useTrip();
-  const st = tripState(trip);
+  const now = useAppNow();
+  const st = tripState(trip, todayIn(trip.trip.destination_timezone, now));
   const outbound = trip.flights.find((f) => f.direction === "outbound");
   const day = st.phase === "during" ? st.current : st.next;
   const t = trip.trip;
