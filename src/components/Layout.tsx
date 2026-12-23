@@ -17,6 +17,8 @@ export function Layout() {
   const idx = pathname.startsWith("/trip") ? 1 : pathname.startsWith("/map") ? 2 : 0;
   return (
     <div onClickCapture={() => setNavDir()}>
+      {/* Solid top-edge strip: iOS 26/27 samples a real fixed opaque element, not a pseudo or sticky frost. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[1051] h-[max(6px,env(safe-area-inset-top))] bg-paper" />
       <Outlet />
       <nav aria-label="Tabs" className="tabbar pointer-events-none fixed inset-x-0 bottom-0 z-[1100] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="tabbar-capsule pointer-events-auto relative mx-auto grid h-16 max-w-[22.5rem] grid-cols-3">

@@ -33,14 +33,8 @@
   --tabbar-gap: 12px;
   --tabbar-h: calc(var(--tabbar-capsule-h) + max(var(--tabbar-gap), env(safe-area-inset-bottom)));
 }
-html { -webkit-tap-highlight-color: transparent; }
+html { @apply bg-paper; -webkit-tap-highlight-color: transparent; }
 body { @apply bg-paper font-sans text-ink antialiased; }
-/* Frosted header surface: paper tint + blur. Kept off <header> so iOS 26 does not paint a solid status-bar strip. */
-.topbar-frost {
-  background: rgb(238 245 255 / 0.75);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
 :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .pin { display:flex; align-items:center; justify-content:center; border-radius:9999px; border:2px solid #fff;
   color:#fff; font-weight:700; font-size:11px; box-shadow:0 2px 8px rgb(19 92 245 / .4); white-space:nowrap; }
