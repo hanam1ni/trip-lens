@@ -7,4 +7,6 @@ export const TopBar = ({ children }: { children: ReactNode }) => (
   </header>
 );
 
-export const TopTitle = ({ children }: { children: ReactNode }) => <h1 className="truncate text-[28px] font-extrabold tracking-tight">{children}</h1>;
+export const TopTitle = ({ children, onClick }: { children: ReactNode; onClick?: () => void }) => (
+  <h1 className={`truncate text-[28px] font-extrabold tracking-tight ${onClick ? "select-none" : ""}`} onClick={onClick}>{children}</h1>
+);

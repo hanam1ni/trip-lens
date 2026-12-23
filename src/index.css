@@ -42,6 +42,7 @@ body { @apply bg-paper font-sans text-ink antialiased; }
 .pin-active { outline:3px solid var(--color-primary); }
 .map-screen { height: 100vh; height: 100dvh; }
 .leaflet-bottom { bottom: var(--tabbar-h); }
+html[data-debug] .leaflet-bottom { bottom: calc(var(--tabbar-h) + 3.75rem); }
 
 /* iOS 26–style floating Liquid Glass tab capsule. */
 .tabbar-capsule {

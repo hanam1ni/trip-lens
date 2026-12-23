@@ -8,7 +8,8 @@ import { FlightCard } from "../components/FlightCard";
 import { TopBar, TopTitle } from "../components/TopBar";
 import { DayThumb } from "../components/Thumb";
 import { Pill } from "../components/ui";
-import { fmtDate } from "../lib/format";
+import { fmtDate, todayIn } from "../lib/format";
+import { useAppNow } from "../lib/clockContext";
 import { dayFlights, isFreeDay, routeLabel, tripState } from "../lib/tripState";
 import { TAP } from "../lib/style";
 
@@ -16,7 +17,8 @@ const SCROLLED = "trip-lens:trip-scrolled";
 
 export function Trip() {
   const { trip, stayById } = useTrip();
-  const today = tripState(trip).current?.day_number ?? null;
+  const now = useAppNow();
+  const today = tripState(trip, todayIn(trip.trip.destination_timezone, now)).current?.day_number ?? null;
   const todayRef = useRef<HTMLAnchorElement>(null);
   // Scroll today into view once per session; later visits use the restored scroll position.
   useEffect(() => {

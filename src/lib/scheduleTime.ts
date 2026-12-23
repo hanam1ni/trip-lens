@@ -1,7 +1,8 @@
+import { appNow } from "./clock";
 import { clockOf, present } from "./format";
 
 /** Device-local calendar date, YYYY-MM-DD. */
-export function deviceToday(now = new Date()): string {
+export function deviceToday(now = appNow()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
@@ -9,7 +10,7 @@ export function deviceToday(now = new Date()): string {
 }
 
 /** Device-local clock, HH:MM. */
-export function deviceClock(now = new Date()): string {
+export function deviceClock(now = appNow()): string {
   return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }
 

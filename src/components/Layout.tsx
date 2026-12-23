@@ -1,6 +1,7 @@
 import { NavLink, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { CalendarDays, Luggage, Map as MapIcon } from "lucide-react";
 import { setNavDir } from "../lib/motion";
+import { DebugClock } from "./DebugClock";
 
 const TABS = [
   { to: "/today", icon: CalendarDays, label: "Today" },
@@ -31,6 +32,7 @@ export function Layout() {
           ))}
         </div>
       </nav>
+      <DebugClock />
       <ScrollRestoration getKey={scrollKey} />
     </div>
   );
