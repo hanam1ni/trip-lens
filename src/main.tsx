@@ -5,6 +5,7 @@ import "./index.css";
 import { WeatherProvider } from "./lib/weather";
 import { TripProvider } from "./lib/tripContext";
 import { ClockProvider } from "./lib/clockContext";
+import { PlaceNotesProvider } from "./lib/placeNotesContext";
 import { DEFAULT_TRIP_ID } from "./trips";
 import { Layout } from "./components/Layout";
 import { Today } from "./pages/Today";
@@ -35,9 +36,11 @@ createRoot(document.getElementById("root")!).render(
     {/* Trip selector comes later: swap this id (state/URL) to switch trips. */}
     <ClockProvider>
       <TripProvider tripId={DEFAULT_TRIP_ID}>
-        <WeatherProvider>
-          <RouterProvider router={router} />
-        </WeatherProvider>
+        <PlaceNotesProvider>
+          <WeatherProvider>
+            <RouterProvider router={router} />
+          </WeatherProvider>
+        </PlaceNotesProvider>
       </TripProvider>
     </ClockProvider>
   </StrictMode>,

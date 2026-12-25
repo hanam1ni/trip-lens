@@ -10,6 +10,7 @@ import { useAppNow } from "../../lib/clockContext";
 import { Thumb } from "../Thumb";
 import { IconTile } from "../ui";
 import { NoteText } from "./NoteText";
+import { PlaceNote } from "./PlaceNote";
 import { card, CardActions, Row, Section } from "./Section";
 
 const DOT: Record<SlotPhase, string> = {
@@ -83,7 +84,9 @@ function ItemCard({ it, phase }: { it: Item; phase?: SlotPhase }) {
             <Navigation aria-hidden className="mt-0.5 size-3.5 shrink-0" /><NoteText text={it.travel_note} />
           </div>
         )}
-        {it.kind === "place" && <CardActions name={it.title} loc={it.location} />}
+        {it.kind === "place" && (
+          <PlaceNote placeName={it.title} actions={<CardActions name={it.title} loc={it.location} />} />
+        )}
       </Row>
     </TimelineCard>
   );

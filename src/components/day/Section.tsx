@@ -68,10 +68,10 @@ export function CopyButton({ text }: { text: string }) {
 
 /** Action pills under a card: copy name, plus the map link (Amap / Google Maps) when there is one. */
 export const CardActions = ({ name, loc }: { name: string; loc: Location | null | undefined }) => (
-  <div className="flex flex-wrap items-center gap-x-2">
+  <>
     <CopyButton text={name} />
     <MapsLink loc={loc} />
-  </div>
+  </>
 );
 
 export const Original = ({ text }: { text?: string }) =>
