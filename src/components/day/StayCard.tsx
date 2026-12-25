@@ -33,7 +33,9 @@ export function StayCard({ day, title = "Where we stay" }: { day: Day; title?: s
             {stay.address && <div>{stay.address}</div>}
           </div>
         )}
-        <CardActions name={stay.name} loc={stay.location} />
+        <div className="flex flex-wrap items-center gap-x-2">
+          <CardActions name={stay.name} loc={stay.location} />
+        </div>
       </div>
     </Section>
   );

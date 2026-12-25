@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import L from "leaflet";
 import type { Coord } from "../data";
+import { PlaceNotePreview } from "./day/PlaceNote";
 
 export interface DayPoint { id: string; name: string; at: Coord; kind: "place" | "hotel" }
 export const PIN_BG = { place: "var(--color-primary)", hotel: "var(--color-secondary)" };
@@ -36,7 +37,10 @@ export function DayMap({ pts }: { pts: DayPoint[] }) {
       <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
       {pts.map((p) => (
         <Marker key={p.id} position={[p.at.lat, p.at.lng]} icon={icon(p.kind)}>
-          <Popup><span className="font-semibold">{p.name}</span></Popup>
+          <Popup>
+            <span className="font-semibold">{p.name}</span>
+            {p.kind === "place" && <PlaceNotePreview placeName={p.name} />}
+          </Popup>
         </Marker>
       ))}
       <Fit pts={pts} />
