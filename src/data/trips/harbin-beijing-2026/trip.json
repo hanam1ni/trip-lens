@@ -621,6 +621,7 @@
       "city": "Beijing",
       "stay_id": "stay-02",
       "flight_ids": [],
+      "day_emoji": "🎂",
       "items": [
         {
           "id": "d06-i01",

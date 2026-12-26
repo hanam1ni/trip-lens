@@ -16,7 +16,7 @@ planning .xlsx  --npm run import-xlsx-->  src/data/trips/<id>/trip.json  --npm r
 
 | Sheet | Used for |
 |---|---|
-| `Itinerary` | Header row starts with `Date`. A row with a Date starts a day; rows below with an empty Date belong to it. Columns: Date, City, Accommodation (night of), Place / activity, Estimated time spent, Estimated arrival, Estimated leaving, Note, Travel Note |
+| `Itinerary` | Header row starts with `Date`. A row with a Date starts a day; rows below with an empty Date belong to it. Columns: Date, City, Accommodation (night of), Place / activity, Estimated time spent, Estimated arrival, Estimated leaving, Note, Travel Note. Optional `Metadata` cell: JSON string such as `{"dayEmoji":"🎂"}`; `dayEmoji` is stored as `day.day_emoji`. |
 | `Flights & Transport` | Rows with a flight number (`CZ362`) and times like `CAN ... 11:55 (UTC+8)` become flights; the Connection column becomes the leg's note |
 | `Hotels` | Name, Dates (`Check-in ... (window), check-out ... (window). N nights`), Room, Booking details (only the address is read) |
 | `* Places` (optional) | Type column, used only to derive a place category |
