@@ -8,6 +8,7 @@
 //                          schedule item (day.items[]) that keeps its own time / note columns verbatim.
 //                          Columns: Date | City | Accommodation (night of) | Place / activity | Estimated time spent |
 //                                   Estimated arrival | Estimated leaving | Note(s) | Travel note | Location link (optional) | Accommodation link (optional)
+//                                   | Metadata (optional JSON string, e.g. {"dayEmoji":"🎂"}; key dayEmoji maps to day.day_emoji)
 //   "Flights & Transport"  Leg | Date | Airline / operator | Flight or train no. | Depart (local) | Arrive (local) |
 //                          Connection | ... | Price. Flights = rows whose number looks like "CZ362" and whose
 //                          times look like "CAN Guangzhou Baiyun T2 11:55 (UTC+8)".
@@ -69,6 +70,19 @@ function table(sh, first, cols) {
   return { idx, rows: sh.rows.slice(hi + 1).map((r, k) => ({ r, line: hi + 2 + k })), get: (r, key) => (idx[key] == null ? null : r[idx[key]] ?? null) };
 }
 const stripAbout = (s) => str(s).replace(/^about\s+/i, "");
+/** Optional Itinerary Metadata cell: JSON object string. Spreadsheet key dayEmoji -> trip.json day_emoji. */
+function parseDayMetadata(raw, where) {
+  const s = str(raw);
+  if (!s) return {};
+  let obj;
+  try { obj = JSON.parse(s); }
+  catch { err(`${where}: Metadata is not valid JSON: ${s}`); return {}; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) { err(`${where}: Metadata must be a JSON object`); return {}; }
+  if (obj.dayEmoji == null) return {};
+  if (typeof obj.dayEmoji !== "string") { err(`${where}: Metadata dayEmoji must be a string`); return {}; }
+  const emoji = obj.dayEmoji.trim();
+  return emoji ? { day_emoji: emoji } : {};
+}
 
 // ---------- Itinerary ----------
 const itSheet = sheet("Itinerary");
@@ -77,6 +91,7 @@ const it = table(itSheet, "Date", {
   date: ["Date"], city: ["City"], acc: ["Accommodation (night of)", "Accommodation"], item: ["Place / activity", "Place", "Activity"],
   spent: ["Estimated time spent"], arrive: ["Estimated arrival"], leave: ["Estimated leaving"],
   note: ["Note", "Notes"], travel: ["Travel Note", "Travel notes"], link: ["Location link", "Map link", "Link"], acclink: ["Accommodation link", "Hotel link"],
+  meta: ["Metadata", "Meta"],
 });
 for (const k of ["date", "city", "acc", "item"]) if (it?.idx[k] == null) err(`Itinerary: missing column for "${k}"`);
 if (errors.length) fail();
@@ -89,11 +104,16 @@ for (const { r, line } of it.rows) {
     const pd = parseDate(dv);
     if (!pd) { err(`Itinerary row ${line}: cannot parse date "${dv}"`); continue; }
     if (pd.wd && weekdayOf(pd.date).slice(0, 3).toLowerCase() !== pd.wd.slice(0, 3).toLowerCase()) err(`Itinerary row ${line}: "${dv}" - ${pd.date} is a ${weekdayOf(pd.date)}`);
-    rawDays.push({ date: pd.date, city: str(it.get(r, "city")), acc: str(it.get(r, "acc")), rows: [], accLinks: new Set(), line });
+    rawDays.push({ date: pd.date, city: str(it.get(r, "city")), acc: str(it.get(r, "acc")), rows: [], accLinks: new Set(), meta: "", line });
   } else if (!rawDays.length) { if (r.some((c) => c != null)) warnings.push(`Itinerary row ${line}: before first dated row, ignored`); continue; }
   const d = rawDays[rawDays.length - 1];
   const al = str(it.get(r, "acclink"));
   if (al) d.accLinks.add(al); // may sit on any row of the day, even a "Check in" row
+  const meta = str(it.get(r, "meta"));
+  if (meta) {
+    if (d.meta && d.meta !== meta) err(`Itinerary row ${line}: Metadata disagrees with earlier Metadata for ${d.date}`);
+    else d.meta = meta;
+  }
   if (item) d.rows.push({ item, spent: str(it.get(r, "spent")), arrive: str(it.get(r, "arrive")), leave: str(it.get(r, "leave")), note: str(it.get(r, "note")), travel: str(it.get(r, "travel")), link: str(it.get(r, "link")), line });
 }
 if (!rawDays.length) err("Itinerary: no dated rows");
@@ -252,10 +272,12 @@ const days = rawDays.map((rd, i) => {
     if (category === "other") notes.push(`Day ${n}: "${title}" category defaulted to other (${ambiguous ? "matches several Places rows" : "not derivable from the sheet"}).`);
     items.push({ ...common, kind: "place", category, ...opt$("arrive", row.arrive), ...opt$("leave", row.leave), ...opt$("travel_note", row.travel), location: { maps_query: `${title}, ${rd.city}`, ...(link ? { link } : {}) } });
   }
+  const meta = parseDayMetadata(rd.meta, `Itinerary ${rd.date} (row ${rd.line})`);
   return {
     id: `day-${pad(n)}`, day_number: n, date: rd.date, weekday: weekdayOf(rd.date), city: rd.city, stay_id: stay?.id ?? null,
     flight_ids: flights.filter((f) => f.departure.local_datetime.slice(0, 10) === rd.date).map((f) => f.id),
     items, location: { maps_query: rd.city },
+    ...meta,
   };
 });
 for (const f of flights)
@@ -281,6 +303,7 @@ notes.unshift(
   "Flight arrival date = first local time after departure (the sheet only gives arrival times).",
   "Place category is a derived label (keyword rules), not in the source.",
   "'Check in ...' rows are not items: the day's stay card covers them.",
+  "Optional Itinerary Metadata cells hold a JSON object string; dayEmoji (trimmed, non-empty) becomes day.day_emoji.",
 );
 const trip = {
   schema_version: SCHEMA_VERSION,

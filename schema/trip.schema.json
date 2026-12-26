@@ -120,7 +120,8 @@
         "stay_id": { "type": ["string", "null"] },
         "flight_ids": { "type": "array", "items": { "type": "string" } },
         "items": { "type": "array", "items": { "$ref": "#/$defs/item" } },
-        "location": { "$ref": "#/$defs/location" }
+        "location": { "$ref": "#/$defs/location" },
+        "day_emoji": { "type": "string", "minLength": 1, "description": "Optional emoji badge on the Trip list day card. Imported from the Itinerary Metadata JSON key dayEmoji." }
       }
     }
   }

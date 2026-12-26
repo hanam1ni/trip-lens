@@ -43,6 +43,8 @@ export interface Day {
   flight_ids: string[];
   items: Item[];
   location: LocationField;
+  /** Optional emoji badge on the Trip list day card (spreadsheet Metadata JSON key `dayEmoji`). */
+  day_emoji?: string;
 }
 
 export interface Trip {

@@ -27,6 +27,7 @@ export function DayCard({ day, isToday, linkRef }: { day: Day; isToday: boolean;
   const free = isFreeDay(trip, day);
   const c = coord(day.location);
   const sun = c ? sunTimes(c.lat, c.lng, day.date, trip.trip.destination_timezone) : null;
+  const emoji = day.day_emoji?.trim() || "";
   return (
     <Link
       to={`/trip/day/${day.day_number}`}
@@ -47,11 +48,13 @@ export function DayCard({ day, isToday, linkRef }: { day: Day; isToday: boolean;
         ) : (
           <>
             <SnowArt />
-            <Plane
-              aria-hidden
-              className="absolute top-[22px] left-[22px] size-11 text-white opacity-[0.92]"
-              strokeWidth={1.75}
-            />
+            {!emoji && (
+              <Plane
+                aria-hidden
+                className="absolute top-[22px] left-[22px] size-11 text-white opacity-[0.92]"
+                strokeWidth={1.75}
+              />
+            )}
           </>
         )}
         <div
@@ -60,10 +63,22 @@ export function DayCard({ day, isToday, linkRef }: { day: Day; isToday: boolean;
           style={{ background: "linear-gradient(to top, rgba(11, 31, 61, 0.84) 0%, rgba(11, 31, 61, 0.42) 45%, rgba(11, 31, 61, 0) 100%)" }}
         />
         <Weather day={day} frost />
-        {isToday && (
-          <span className="absolute top-3 left-3 inline-flex h-7 items-center rounded-full bg-primary px-2.5 text-xs font-bold text-white shadow-[0_2px_8px_rgb(11_40_90/0.16)]">
-            Today
-          </span>
+        {(emoji || isToday) && (
+          <div className="absolute top-3 left-3 flex items-center gap-1.5">
+            {emoji && (
+              <span
+                aria-label={emoji}
+                className="inline-flex size-7 items-center justify-center rounded-full bg-white/90 text-[15px] leading-none shadow-[0_2px_8px_rgb(11_40_90/0.16)] backdrop-blur-[10px]"
+              >
+                {emoji}
+              </span>
+            )}
+            {isToday && (
+              <span className="inline-flex h-7 items-center rounded-full bg-primary px-2.5 text-xs font-bold text-white shadow-[0_2px_8px_rgb(11_40_90/0.16)]">
+                Today
+              </span>
+            )}
+          </div>
         )}
         <div className={`absolute inset-x-4 bottom-[13px] text-white ${OVERLAY_SHADOW}`}>
           <div className="text-[11px] font-bold tracking-[0.08em] text-white/90 uppercase">
