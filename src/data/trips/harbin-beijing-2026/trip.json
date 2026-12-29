@@ -16,7 +16,6 @@
       "Day 4: \"Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店)\" category defaulted to other (not derivable from the sheet).",
       "Day 4: \"Dinner at Siji Minfu roast duck, Dong'anmen branch (四季民福烤鸭店 王府井东安门店)\" category defaulted to other (not derivable from the sheet).",
       "Day 6: \"Lunch at Jin Ding Xuan, Deshengmen branch (金鼎轩 德胜门店)\" category defaulted to other (not derivable from the sheet).",
-      "Day 6: \"Shichahai (什刹海)\" category defaulted to other (not derivable from the sheet).",
       "Day 6: \"Dinner at Feidachu, Wangfujing APM branch (费大厨 王府井APM店)\" category defaulted to other (not derivable from the sheet).",
       "Day 7: \"Pick up bags at Sunworld Beijing Wangfujing\" category defaulted to other (not derivable from the sheet).",
       "Day 8: row \"Airport\" dropped (flights are shown from the Flights sheet).",
@@ -507,13 +506,30 @@
         {
           "id": "d04-i03",
           "order": 3,
+          "title": "Wangfujing pedestrian street (王府井步行街)",
+          "duration": "-",
+          "kind": "place",
+          "category": "shopping",
+          "arrive": "-",
+          "leave": "-",
+          "travel_note": "A short walk from the hotel.",
+          "location": {
+            "maps_query": "Wangfujing pedestrian street (王府井步行街), Beijing",
+            "link": "https://www.amap.com/place/B000A48169",
+            "lat": 39.91314,
+            "lng": 116.40501
+          }
+        },
+        {
+          "id": "d04-i04",
+          "order": 4,
           "title": "Sanlitun (三里屯)",
           "duration": "About 2 hours",
           "kind": "place",
           "category": "shopping",
           "arrive": "About 17:00",
           "leave": "About 19:00",
-          "travel_note": "In Chaoyang, about 15 to 20 minutes by taxi from the hotel.",
+          "travel_note": "In Chaoyang, about 15 to 20 minutes by taxi from Wangfujing.",
           "location": {
             "maps_query": "Sanlitun (三里屯), Beijing",
             "link": "https://www.amap.com/place/B0FFF5BER7",
@@ -522,8 +538,8 @@
           }
         },
         {
-          "id": "d04-i04",
-          "order": 4,
+          "id": "d04-i05",
+          "order": 5,
           "title": "Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店)",
           "duration": "-",
           "note": "Bakery and desserts.\n\n- **Note:** Its listing has shown it closed for renovation, so check Dianping or Amap before going\n- Backup is the HuiJu branch: https://www.amap.com/place/B0I10UAPWO",
@@ -540,8 +556,8 @@
           }
         },
         {
-          "id": "d04-i05",
-          "order": 5,
+          "id": "d04-i06",
+          "order": 6,
           "title": "Dinner at Siji Minfu roast duck, Dong'anmen branch (四季民福烤鸭店 王府井东安门店)",
           "duration": "About 1 to 1.5 hours",
           "note": "- **Food:** Peking duck\n- **Tip:** Queues are long, so take a queue number early on Dianping or the restaurant's WeChat while still at Sanlitun",
@@ -555,23 +571,6 @@
             "link": "https://www.amap.com/place/B0FFHELWET",
             "lat": 39.91419,
             "lng": 116.40191
-          }
-        },
-        {
-          "id": "d04-i06",
-          "order": 6,
-          "title": "Wangfujing pedestrian street (王府井步行街)",
-          "duration": "-",
-          "kind": "place",
-          "category": "shopping",
-          "arrive": "-",
-          "leave": "-",
-          "travel_note": "A short walk from the restaurant, then a short walk back to the hotel.",
-          "location": {
-            "maps_query": "Wangfujing pedestrian street (王府井步行街), Beijing",
-            "link": "https://www.amap.com/place/B000A48169",
-            "lat": 39.91314,
-            "lng": 116.40501
           }
         }
       ],
@@ -662,24 +661,6 @@
         {
           "id": "d06-i03",
           "order": 3,
-          "title": "Shichahai (什刹海)",
-          "duration": "About 3.5 to 4 hours",
-          "note": "Lakeside hutong area including Houhai (后海).\n\n- **Plan:** Walk it in daylight, then stay for the lights after dark and the Houhai bar street\n- **Ice skating:** If the lake is frozen, there is usually ice skating\n- **Snacks:** Yandai Xiejie (烟袋斜街) is good for snacks\n- **Tip:** Take a Feidachu queue number online while you are here",
-          "kind": "place",
-          "category": "other",
-          "arrive": "About 14:45",
-          "leave": "About 18:30",
-          "travel_note": "About 5 to 10 minutes by taxi from Jin Ding Xuan.",
-          "location": {
-            "maps_query": "Shichahai (什刹海), Beijing",
-            "link": "https://www.amap.com/search?query=%E4%BB%80%E5%88%B9%E6%B5%B7&city=110000",
-            "lat": 39.93595,
-            "lng": 116.39006
-          }
-        },
-        {
-          "id": "d06-i04",
-          "order": 4,
           "title": "Dinner at Feidachu, Wangfujing APM branch (费大厨 王府井APM店)",
           "duration": "-",
           "note": "- **Food:** Hunan food, known for its chili-fried pork\n- **Tip:** Queues are long, especially on New Year's Eve, so take a queue number early",
@@ -687,7 +668,7 @@
           "category": "other",
           "arrive": "-",
           "leave": "-",
-          "travel_note": "- **From Shichahai:** About 20 minutes by taxi\n- **Address:** APM 5th floor, 王府井大街138号",
+          "travel_note": "- **Address:** APM 5th floor, 王府井大街138号",
           "location": {
             "maps_query": "Dinner at Feidachu, Wangfujing APM branch (费大厨 王府井APM店), Beijing",
             "link": "https://www.amap.com/search?query=%E8%B4%B9%E5%A4%A7%E5%8E%A8%20%E7%8E%8B%E5%BA%9C%E4%BA%95APM&city=110000",
@@ -696,8 +677,8 @@
           }
         },
         {
-          "id": "d06-i05",
-          "order": 5,
+          "id": "d06-i04",
+          "order": 4,
           "title": "Wangfujing pedestrian street (王府井步行街)",
           "duration": "-",
           "kind": "place",
