@@ -13,9 +13,9 @@
       "'Check in ...' rows are not items: the day's stay card covers them.",
       "Day 2: \"Lunch at Dongfang Jiaozi Wang, Sophia branch (东方饺子王 索菲亚店)\" category defaulted to other (not derivable from the sheet).",
       "Day 4: \"Lunch on the high-speed train\" category defaulted to other (not derivable from the sheet).",
-      "Day 4: \"Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店)\" category defaulted to other (not derivable from the sheet).",
       "Day 4: \"Dinner at Siji Minfu roast duck, Dong'anmen branch (四季民福烤鸭店 王府井东安门店)\" category defaulted to other (not derivable from the sheet).",
       "Day 6: \"Lunch at Jin Ding Xuan, Deshengmen branch (金鼎轩 德胜门店)\" category defaulted to other (not derivable from the sheet).",
+      "Day 6: \"Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店)\" category defaulted to other (not derivable from the sheet).",
       "Day 6: \"Dinner at Feidachu, Wangfujing APM branch (费大厨 王府井APM店)\" category defaulted to other (not derivable from the sheet).",
       "Day 7: \"Pick up bags at Sunworld Beijing Wangfujing\" category defaulted to other (not derivable from the sheet).",
       "Day 8: row \"Airport\" dropped (flights are shown from the Flights sheet).",
@@ -26,8 +26,7 @@
       "WARNING: \"Central Street (Zhongyang Dajie, 中央大街)\": itinerary says 2026-12-27, \"Harbin Places\" says 2026-12-28",
       "WARNING: \"Sun Island (太阳岛)\": itinerary says 2026-12-28, \"Harbin Places\" says 2026-12-27",
       "WARNING: \"Harbin Ice and Snow Festival (Ice and Snow World)\": itinerary says 2026-12-28, \"Harbin Places\" says 2026-12-27",
-      "WARNING: \"Sanlitun (三里屯)\": itinerary says 2026-12-29, \"Beijing Places\" says 2026-12-31",
-      "WARNING: \"Wangfujing pedestrian street (王府井步行街)\": itinerary says 2026-12-31, \"Beijing Places\" says 2026-12-29"
+      "WARNING: \"Wangfujing pedestrian street (王府井步行街)\": itinerary says 2026-12-29 and 2026-12-31, \"Beijing Places\" says 2026-12-29"
     ]
   },
   "trip": {
@@ -523,49 +522,14 @@
         {
           "id": "d04-i04",
           "order": 4,
-          "title": "Sanlitun (三里屯)",
-          "duration": "About 2 hours",
-          "kind": "place",
-          "category": "shopping",
-          "arrive": "About 17:00",
-          "leave": "About 19:00",
-          "travel_note": "In Chaoyang, about 15 to 20 minutes by taxi from Wangfujing.",
-          "location": {
-            "maps_query": "Sanlitun (三里屯), Beijing",
-            "link": "https://www.amap.com/place/B0FFF5BER7",
-            "lat": 39.93623,
-            "lng": 116.44084
-          }
-        },
-        {
-          "id": "d04-i05",
-          "order": 5,
-          "title": "Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店)",
-          "duration": "-",
-          "note": "Bakery and desserts.\n\n- **Note:** Its listing has shown it closed for renovation, so check Dianping or Amap before going\n- Backup is the HuiJu branch: https://www.amap.com/place/B0I10UAPWO",
-          "kind": "place",
-          "category": "other",
-          "arrive": "-",
-          "leave": "-",
-          "travel_note": "Inside Sanlitun Taikoo Li South, a short walk around the area.",
-          "location": {
-            "maps_query": "Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店), Beijing",
-            "link": "https://www.amap.com/place/B0H04DBT0M",
-            "lat": 39.93355,
-            "lng": 116.4482
-          }
-        },
-        {
-          "id": "d04-i06",
-          "order": 6,
           "title": "Dinner at Siji Minfu roast duck, Dong'anmen branch (四季民福烤鸭店 王府井东安门店)",
           "duration": "About 1 to 1.5 hours",
-          "note": "- **Food:** Peking duck\n- **Tip:** Queues are long, so take a queue number early on Dianping or the restaurant's WeChat while still at Sanlitun",
+          "note": "- **Food:** Peking duck\n- **Tip:** Queues are long, so take a queue number early on Dianping or the restaurant's WeChat while at Wangfujing",
           "kind": "place",
           "category": "other",
           "arrive": "About 20:00",
           "leave": "About 21:15",
-          "travel_note": "- **From Sanlitun:** About 15 to 25 minutes by taxi (about 6 to 7 km)\n- **From hotel:** About 300 m from the hotel",
+          "travel_note": "- **From Wangfujing:** A short walk\n- **From hotel:** About 300 m from the hotel",
           "location": {
             "maps_query": "Dinner at Siji Minfu roast duck, Dong'anmen branch (四季民福烤鸭店 王府井东安门店), Beijing",
             "link": "https://www.amap.com/place/B0FFHELWET",
@@ -661,6 +625,41 @@
         {
           "id": "d06-i03",
           "order": 3,
+          "title": "Sanlitun (三里屯)",
+          "duration": "About 3.5 to 4 hours",
+          "kind": "place",
+          "category": "shopping",
+          "arrive": "About 14:45",
+          "leave": "About 18:30",
+          "travel_note": "About 25 to 35 minutes by taxi from Jin Ding Xuan.",
+          "location": {
+            "maps_query": "Sanlitun (三里屯), Beijing",
+            "link": "https://www.amap.com/place/B0FFF5BER7",
+            "lat": 39.93623,
+            "lng": 116.44084
+          }
+        },
+        {
+          "id": "d06-i04",
+          "order": 4,
+          "title": "Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店)",
+          "duration": "-",
+          "note": "Bakery and desserts.\n\n- **Note:** Its listing has shown it closed for renovation, so check Dianping or Amap before going\n- Backup is the HuiJu branch: https://www.amap.com/place/B0I10UAPWO",
+          "kind": "place",
+          "category": "other",
+          "arrive": "-",
+          "leave": "-",
+          "travel_note": "Inside Sanlitun Taikoo Li South, a short walk around the area.",
+          "location": {
+            "maps_query": "Butterful & Creamorous, Sanlitun Taikoo Li South (三里屯太古里南区店), Beijing",
+            "link": "https://www.amap.com/place/B0H04DBT0M",
+            "lat": 39.93355,
+            "lng": 116.4482
+          }
+        },
+        {
+          "id": "d06-i05",
+          "order": 5,
           "title": "Dinner at Feidachu, Wangfujing APM branch (费大厨 王府井APM店)",
           "duration": "-",
           "note": "- **Food:** Hunan food, known for its chili-fried pork\n- **Tip:** Queues are long, especially on New Year's Eve, so take a queue number early",
@@ -668,7 +667,7 @@
           "category": "other",
           "arrive": "-",
           "leave": "-",
-          "travel_note": "- **Address:** APM 5th floor, 王府井大街138号",
+          "travel_note": "- **From Sanlitun:** About 15 to 20 minutes by taxi to Wangfujing APM\n- **Address:** APM 5th floor, 王府井大街138号",
           "location": {
             "maps_query": "Dinner at Feidachu, Wangfujing APM branch (费大厨 王府井APM店), Beijing",
             "link": "https://www.amap.com/search?query=%E8%B4%B9%E5%A4%A7%E5%8E%A8%20%E7%8E%8B%E5%BA%9C%E4%BA%95APM&city=110000",
@@ -677,8 +676,8 @@
           }
         },
         {
-          "id": "d06-i04",
-          "order": 4,
+          "id": "d06-i06",
+          "order": 6,
           "title": "Wangfujing pedestrian street (王府井步行街)",
           "duration": "-",
           "kind": "place",
